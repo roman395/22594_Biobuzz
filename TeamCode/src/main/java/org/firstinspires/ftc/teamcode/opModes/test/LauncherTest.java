@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.LED;
 
 import org.firstinspires.ftc.teamcode.Modules.Launcher;
 
@@ -15,6 +16,8 @@ public class LauncherTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        Scheduler.reset();
+
         launcher = new Launcher(hardwareMap, PanelsTelemetry.INSTANCE.getFtcTelemetry());
         waitForStart();
         launcher.start();
@@ -27,5 +30,6 @@ public class LauncherTest extends LinearOpMode {
             PanelsTelemetry.INSTANCE.getFtcTelemetry().update();
             Scheduler.execute();
         }
+        Scheduler.reset();
     }
 }

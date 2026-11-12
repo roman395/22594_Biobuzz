@@ -35,6 +35,8 @@ public class Launcher extends Module {
         slave.setDirection(DcMotorSimple.Direction.FORWARD);
         master.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         slave.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        slave.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        master.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         sensor = hardwareMap.get(Rev2mDistanceSensor.class, LauncherConfig.distanceSensorName);
     }
 
@@ -111,6 +113,9 @@ public class Launcher extends Module {
     public void addTelemetry() {
         telemetry.addData("I", pid.getI());
         telemetry.addData("error", pid.getError());
+        telemetry.addData("current huy:", sensor.getDistance(DistanceUnit.MM));
+        telemetry.addData("target huy:", LauncherConfig.chargeDist);
+        telemetry.addData("Amps:", master.getCurrent(CurrentUnit.MILLIAMPS));
     }
 
 }
@@ -119,7 +124,7 @@ public class Launcher extends Module {
 class LauncherConfig {
     public static String leftMotorName = "left", rightMotorName = "right", distanceSensorName = "sensor";
     public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.008, -0.000, 0, 0);
-    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.02, -0.0001, 0, 0);
+    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.02, -0.004, 0, 0);
     @GenericValue(tParam = Double.class)
     public static Range<Double> iRange = new Range<>(-0.65, 0.65);
     public static double chargeDist = 92;
