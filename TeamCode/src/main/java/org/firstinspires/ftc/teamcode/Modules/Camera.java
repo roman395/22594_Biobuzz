@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.Module;
 
@@ -21,11 +22,14 @@ public class Camera extends Module {
     private Limelight3A limelight3A;
     private Servo angleServo;
     private double currentAngle;
+
     public Camera(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
         angleServo = hardwareMap.get(Servo.class, CameraConfig.servoName);
+        limelight3A = hardwareMap.get(Limelight3A.class, CameraConfig.limeLightName);
         currentAngle = CameraConfig.startAngle;
     }
+
     @Override
     public void start() {
         limelight3A.start();
@@ -49,8 +53,9 @@ public class Camera extends Module {
         }
         return Double.NaN;
     }
+
     //get distance to AprilTag by id
-    public double getDistanceByTag(int id){
+    public double getDistanceByTag(int id) {
         LLResult result = limelight3A.getLatestResult();
         if (!result.isValid())
             return Double.NaN;
@@ -62,6 +67,17 @@ public class Camera extends Module {
         return Double.NaN;
     }
 
+    public Pose3D getRobotPose3D(int id) {
+        LLResult result = limelight3A.getLatestResult();
+        if (!result.isValid())
+            return null;
+        for (LLResultTypes.FiducialResult fiducial :
+                result.getFiducialResults()) {
+            if (fiducial.getFiducialId() == id)
+                return fiducial.getRobotPoseFieldSpace();
+        }
+        return null;
+    }
 
     private void changeAllianceFilter(Alliance alliance) {
         if (alliance == Alliance.RED)
@@ -72,13 +88,15 @@ public class Camera extends Module {
             limelight3A.pipelineSwitch(2);
         limelight3A.reloadPipeline();
     }
+
     private double degreesToServoPosition(double angleDegrees) {
         Range<Double> range = CameraConfig.servoRangeDegree;
         double minDegrees = range.getLower();
         double maxDegrees = range.getUpper();
         return (range.clamp(angleDegrees) - minDegrees) / (maxDegrees - minDegrees);
     }
-    public void setCameraAngle(double degree){
+
+    public void setCameraAngle(double degree) {
         currentAngle = degree;
         angleServo.setPosition(degreesToServoPosition(degree));
     }
@@ -87,6 +105,7 @@ public class Camera extends Module {
 @Configurable
 class CameraConfig {
     public static String servoName = "limeServo";
+    public static String limeLightName = "limelight";
     public static double startAngle = 90;
     @GenericValue(tParam = Double.class)
     public static Range<Double> servoRangeDegree = new Range<>(0.0, 0.0);
