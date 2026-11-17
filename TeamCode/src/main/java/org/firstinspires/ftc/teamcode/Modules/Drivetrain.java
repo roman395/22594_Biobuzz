@@ -4,8 +4,10 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.ConflictBehavior;
+import com.pedropathing.ivy.behaviors.EndCondition;
 import com.pedropathing.ivy.behaviors.InterruptedBehavior;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -39,6 +41,49 @@ public class Drivetrain extends Module {
 
     @Override
     public void stop() {
+        follower.stop();
+        follower.drivetrain.stop();
+    }
+
+    public void update() {
+        follower.update();
+    }
+
+    // Drive directly to the target and keep holding it after the command completes.
+    // The autonomous loop must continue calling update(), including while shooting.
+    public Command goTo(Pose target, double positionTolerance, double headingTolerance) {
+        return Command.build()
+                .setStart(() -> follower.hold(target))
+                .setDone(() -> isAtPose(target, positionTolerance, headingTolerance))
+                .requiring(follower);
+    }
+
+    // Accepts paths exported by the Pedro visualizer, including curves and heading interpolation.
+    public Command follow(Path path, double positionTolerance, double headingTolerance) {
+        Pose target = path.endPose();
+        return Command.build()
+                .setStart(() -> {
+                    follower.holdEnd.set(true);
+                    follower.follow(path);
+                })
+                .setDone(() -> follower.atParametricEnd()
+                        && isAtPose(target, positionTolerance, headingTolerance))
+                .setEnd(condition -> {
+                    if (condition == EndCondition.NATURALLY) {
+                        follower.hold(target);
+                    } else {
+                        stop();
+                    }
+                })
+                .requiring(follower);
+    }
+
+    private boolean isAtPose(Pose target, double positionTolerance, double headingTolerance) {
+        Pose current = follower.pose();
+        double headingError = target.heading() - current.heading();
+        headingError = Math.atan2(Math.sin(headingError), Math.cos(headingError));
+        return Math.hypot(target.x() - current.x(), target.y() - current.y())
+                <= positionTolerance && Math.abs(headingError) <= headingTolerance;
     }
 
     public Command manualDriving() {
@@ -46,7 +91,7 @@ public class Drivetrain extends Module {
                 .setStart(() -> {
                 })
                 .setExecute(() -> {
-                    follower.manual(-gamepad.right_stick_y, -gamepad.right_stick_x, turnPower * (gamepad.right_trigger - gamepad.left_trigger));
+                    follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x, -turnPower * (gamepad.right_trigger - gamepad.left_trigger));
                     follower.update();
                 })
                 .setDone(() -> false)
@@ -91,6 +136,10 @@ public class Drivetrain extends Module {
                 .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
                 .setConflictBehavior(ConflictBehavior.OVERRIDE)
                 .setPriority(0);
+    }
+    public void setPowerForward(double powerForward){
+        follower.manual(powerForward,0,0);
+        follower.update();
     }
 }
 

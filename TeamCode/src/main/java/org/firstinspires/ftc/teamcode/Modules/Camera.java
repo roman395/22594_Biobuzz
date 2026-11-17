@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.core.Module;
 import java.util.List;
 
 public class Camera extends Module {
+    private static final double SERVO_TRAVEL_DEGREES = 270.0;
     private Limelight3A limelight3A;
     private Servo angleServo;
     private double currentAngle;
@@ -26,6 +27,7 @@ public class Camera extends Module {
     public Camera(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
         angleServo = hardwareMap.get(Servo.class, CameraConfig.servoName);
+        angleServo.setDirection(Servo.Direction.FORWARD);
         limelight3A = hardwareMap.get(Limelight3A.class, CameraConfig.limeLightName);
         currentAngle = CameraConfig.startAngle;
     }
@@ -33,7 +35,7 @@ public class Camera extends Module {
     @Override
     public void start() {
         limelight3A.start();
-        angleServo.setPosition(currentAngle);
+        setCameraAngle(currentAngle);
     }
 
     @Override
@@ -90,15 +92,19 @@ public class Camera extends Module {
     }
 
     private double degreesToServoPosition(double angleDegrees) {
-        Range<Double> range = CameraConfig.servoRangeDegree;
-        double minDegrees = range.getLower();
-        double maxDegrees = range.getUpper();
-        return (range.clamp(angleDegrees) - minDegrees) / (maxDegrees - minDegrees);
+        // Clockwise from position 1: 0 degrees = 1, 270 degrees = 0.
+        return 1.0 - angleDegrees / SERVO_TRAVEL_DEGREES;
     }
 
     public void setCameraAngle(double degree) {
-        currentAngle = degree;
-        angleServo.setPosition(degreesToServoPosition(degree));
+        currentAngle = CameraConfig.servoRangeDegree.clamp(degree);
+        currentAngle = Math.max(0.0, Math.min(SERVO_TRAVEL_DEGREES, currentAngle));
+        angleServo.setPosition(degreesToServoPosition(currentAngle));
+    }
+
+    // Raw calibration control; bypasses the configured degree limits.
+    public void setRawAngle(double value){
+        angleServo.setPosition(new Range<Double>(0.0, 1.0).clamp(value));
     }
 }
 
@@ -106,7 +112,9 @@ public class Camera extends Module {
 class CameraConfig {
     public static String servoName = "limeServo";
     public static String limeLightName = "limelight";
-    public static double startAngle = 90;
+    // All angles are degrees clockwise from servo position 1.
+    public static double startAngle = 10;
+    // Movement limits only; changing these does not change servo calibration.
     @GenericValue(tParam = Double.class)
-    public static Range<Double> servoRangeDegree = new Range<>(0.0, 0.0);
+    public static Range<Double> servoRangeDegree = new Range<>(5.0, 50.0);
 }

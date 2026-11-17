@@ -47,7 +47,8 @@ public class Launcher extends Module {
 
     @Override
     public void stop() {
-
+        master.setPower(0);
+        slave.setPower(0);
     }
 
     private double getFilteredDistance() {
@@ -89,7 +90,7 @@ public class Launcher extends Module {
                 .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
                 .setPriority(0);
     }
-
+    public double getError(){return pid.getError();}
     public Command shoot() {
         return Command.build()
                 .setStart(() -> {
@@ -122,14 +123,14 @@ public class Launcher extends Module {
 
 @Configurable
 class LauncherConfig {
-    public static String leftMotorName = "left", rightMotorName = "right", distanceSensorName = "sensor";
+    public static String leftMotorName = "leftLaunch", rightMotorName = "rightLaunch", distanceSensorName = "sensor";
     public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.008, -0.000, 0, 0);
-    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.02, -0.004, 0, 0);
+    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.02, -0.005, 0, 0);
     @GenericValue(tParam = Double.class)
-    public static Range<Double> iRange = new Range<>(-0.65, 0.65);
-    public static double chargeDist = 92;
+    public static Range<Double> iRange = new Range<>(-0.3, 0.3);
+    public static double chargeDist = 110;
     public static double chargeDistOffset = 50;
-    public static double chargeAmps = 1200;
+    public static double chargeAmps = 1100;
     public static double shootPower = 1;
     public static double distanceFilterTauSeconds = 0.05;
 

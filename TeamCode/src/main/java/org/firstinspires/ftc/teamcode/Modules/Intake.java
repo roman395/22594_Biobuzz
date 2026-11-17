@@ -20,7 +20,7 @@ public class Intake extends Module {
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
         motorEx = hardwareMap.get(DcMotorEx.class, IntakeConfig.motorName);
-        motorEx.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorEx.setDirection(DcMotorSimple.Direction.REVERSE);
         motorEx.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         motorEx.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
@@ -73,5 +73,5 @@ public class Intake extends Module {
 @Configurable
 class IntakeConfig {
     public static String motorName = "intake";
-    public static double intakePower = 1;
+    public static double intakePower = 0.6;
 }
