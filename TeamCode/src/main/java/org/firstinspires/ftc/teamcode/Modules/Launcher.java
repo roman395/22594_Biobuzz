@@ -125,7 +125,7 @@ public class Launcher extends Module {
 class LauncherConfig {
     public static String leftMotorName = "leftLaunch", rightMotorName = "rightLaunch", distanceSensorName = "sensor";
     public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.008, -0.000, 0, 0);
-    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.02, -0.005, 0, 0);
+    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.08, 0, 0, 0.004);
     @GenericValue(tParam = Double.class)
     public static Range<Double> iRange = new Range<>(-0.3, 0.3);
     public static double chargeDist = 110;
