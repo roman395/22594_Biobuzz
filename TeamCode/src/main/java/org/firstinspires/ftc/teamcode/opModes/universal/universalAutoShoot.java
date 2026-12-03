@@ -1,6 +1,4 @@
-package org.firstinspires.ftc.teamcode.opModes.blue;
-
-import static com.pedropathing.api.Paths.*;
+package org.firstinspires.ftc.teamcode.opModes.universal;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
@@ -10,26 +8,27 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.core.autonom;
 
+@Autonomous
 @Configurable
-@Autonomous(name = "Blue Alliance Shoot", group = "Blue")
-public class BlueAllianceShoot extends autonom {
+public class universalAutoShoot extends autonom {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Paste visualizer pose fields here; use public static to expose them in Panels.
     // The factory takes degrees; the resulting Pose stores its heading in radians.
-    public static Pose start = poseFactory.of(86.6069, 133.4498, 90);
-    public static Pose goToShoot = poseFactory.of(83.7039, 107.2893, 90);
-    public static Pose park = poseFactory.of(128.551, 48.4469, 82.3179);
-    public static Pose parkControl1 = poseFactory.of(134.7978, 94.759, 0);
-
+    // Blue route rotated 180 degrees: (x, y, heading) -> (144-x, 144-y, heading+180).
+    public static Pose start = poseFactory.of(60.9, 9.05, -90);
+    public static Pose goToShoot = poseFactory.of(62, 20, -90);
+    public static Pose park = poseFactory.of(2, 91.9, 0);
+    public static Pose parkControl = poseFactory.of(15.17, 55.59, 0);
     public static double positionTolerance = 1.0;
     public static double headingToleranceDegrees = 3.0;
     public static double chargeTolerance = 10.0;
 
-    private enum State { START, GO_TO_SHOOT, WAIT_FOR_CHARGE, SHOOT, GO_PARK, DONE }
+    private enum State {START, GO_TO_SHOOT, WAIT_FOR_CHARGE, SHOOT, GO_PARK, DONE}
 
     private State state = State.START;
     private Command activeCommand;
@@ -40,7 +39,7 @@ public class BlueAllianceShoot extends autonom {
     }
 
     public Path park() {
-        return Paths.curve(goToShoot, parkControl1, park).reverseTangent();
+        return Paths.curve(goToShoot, parkControl, park).linear(goToShoot, park);
     }
 
     @Override

@@ -73,5 +73,5 @@ public class Intake extends Module {
 @Configurable
 class IntakeConfig {
     public static String motorName = "intake";
-    public static double intakePower = 0.6;
+    public static double intakePower = -1;
 }

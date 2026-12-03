@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Modules;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.ConflictBehavior;
@@ -10,23 +9,16 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
-import org.firstinspires.ftc.robotcore.external.Supplier;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.Module;
-import org.firstinspires.ftc.teamcode.core.PID;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drivetrain extends Module {
     private final Follower follower;
     private final Gamepad gamepad;
     private final double turnPower = 0.75;
+    private boolean leftBumperWasDown;
+    private Pose alignmentTarget;
 
     public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry, Pose startPose, Gamepad gamepad) {
         super(hardwareMap, telemetry);
@@ -35,18 +27,78 @@ public class Drivetrain extends Module {
         this.gamepad = gamepad;
     }
 
+    // Allows the same drive logic to be exercised with a follower without robot hardware.
+    Drivetrain(Follower follower, Gamepad gamepad) {
+        super(null, null);
+        this.follower = follower;
+        this.gamepad = gamepad;
+    }
+
     @Override
     public void start() {
+        leftBumperWasDown = false;
+        alignmentTarget = null;
     }
 
     @Override
     public void stop() {
+        alignmentTarget = null;
+        leftBumperWasDown = false;
         follower.stop();
         follower.drivetrain.stop();
     }
 
     public void update() {
         follower.update();
+    }
+
+    public Pose getPose() {
+        return follower.pose();
+    }
+    public void setPose(Pose newPose){
+        follower.setPose(newPose);
+    }
+
+    /**
+     * Odometry-only TeleOp driving. Left bumper snapshots the target for the current
+     * field side and holds it until right bumper restores manual driving. Right wins
+     * simultaneous presses; left must be released and pressed again after cancellation.
+     * Call once per loop; this method also updates the follower.
+     */
+    public void updateTeleOp(Pose lowerSideTarget, Pose upperSideTarget, double switchingY) {
+        boolean leftPressed = gamepad.left_bumper && !leftBumperWasDown;
+        leftBumperWasDown = gamepad.left_bumper;
+        if (gamepad.right_bumper) {
+            alignmentTarget = null;
+        } else if (leftPressed) {
+            // Y == switchingY belongs to the lower side. Never retarget mid-alignment.
+            Pose selected = follower.pose().y() > switchingY ? upperSideTarget : lowerSideTarget;
+            alignmentTarget = new Pose(selected.x(), selected.y(), selected.heading());
+            follower.hold(alignmentTarget);
+        }
+        if (alignmentTarget == null) driveManual();
+        follower.update();
+    }
+
+    public boolean isAligning() {
+        return alignmentTarget != null;
+    }
+
+    public Pose getAlignmentTarget() {
+        return alignmentTarget;
+    }
+
+    public void addTelemetry() {
+        telemetry.addData("Drive mode", isAligning() ? "ALIGN / HOLD" : "MANUAL");
+        telemetry.addData("Odometry pose", follower.pose());
+        telemetry.addData("Alignment target", isAligning() ? alignmentTarget : "None");
+    }
+
+    // Mode setter; updateTeleOp() or the owning command updates the follower afterward.
+    public void driveManual() {
+        alignmentTarget = null;
+        follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x,
+                -turnPower * (gamepad.right_trigger - gamepad.left_trigger));
     }
 
     // Drive directly to the target and keep holding it after the command completes.
@@ -91,7 +143,7 @@ public class Drivetrain extends Module {
                 .setStart(() -> {
                 })
                 .setExecute(() -> {
-                    follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x, -turnPower * (gamepad.right_trigger - gamepad.left_trigger));
+                    driveManual();
                     follower.update();
                 })
                 .setDone(() -> false)
@@ -101,53 +153,8 @@ public class Drivetrain extends Module {
                 .setPriority(0);
     }
 
-    public Command alignToTag(Supplier<Pose3D> cameraCalibration, Alliance alliance) {
-        return Command.build()
-                .setStart(() -> {
-                })
-                .setExecute(() -> {
-                    Pose3D cameraPose = cameraCalibration == null ? null : cameraCalibration.get();
-                    if (cameraPose != null) {
-                        Position position = cameraPose.getPosition().toUnit(DistanceUnit.INCH);
-                        // Convert standard FTC field coordinates to Pedro coordinates.
-                        follower.setPose(new Pose(position.y + 72, 72 - position.x,
-                                follower.pose().heading()));
-                    }
-                    switch (alliance) {
-                        case RED:
-                            if (follower.pose().y() > DrivetrainConfig.switchingY)
-                                follower.hold(DrivetrainConfig.redHiveUpPose);
-                            else
-                                follower.hold(DrivetrainConfig.redHiveDownPose);
-                            break;
-                        case BLUE:
-                            if (follower.pose().y() > DrivetrainConfig.switchingY)
-                                follower.hold(DrivetrainConfig.blueHiveUpPose);
-                            else
-                                follower.hold(DrivetrainConfig.blueHiveDownPose);
-                            break;
-                        case NONE:
-                            break;
-                    }
-                    follower.update();
-                })
-                .setDone(() -> false)
-                .requiring(follower)
-                .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
-                .setConflictBehavior(ConflictBehavior.OVERRIDE)
-                .setPriority(0);
-    }
     public void setPowerForward(double powerForward){
         follower.manual(powerForward,0,0);
         follower.update();
     }
-}
-
-@Configurable
-class DrivetrainConfig {
-    public static Pose blueHiveDownPose = new Pose(0, 0, Math.toRadians(90));
-    public static Pose blueHiveUpPose = new Pose(0, 0, Math.toRadians(-90));
-    public static Pose redHiveDownPose = new Pose(0, 0, Math.toRadians(90));
-    public static Pose redHiveUpPose = new Pose(0, 0, Math.toRadians(-90));
-    public static double switchingY = 72;
 }

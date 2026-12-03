@@ -33,7 +33,7 @@ public class potentiometrTest extends LinearOpMode {
                     + Math.sqrt(coefficient * coefficient - 4.0 * normalizedVoltage * constant));
 
             PanelsTelemetry.INSTANCE.getFtcTelemetry().addData("raw value:", voltage);
-            PanelsTelemetry.INSTANCE.getFtcTelemetry().addData("angle:", Math.round(angle * 10.0) / 10.0);
+            PanelsTelemetry.INSTANCE.getFtcTelemetry().addData("angle:",    Math.round(angle * 10.0) / 10.0);
             PanelsTelemetry.INSTANCE.getFtcTelemetry().update();
         }
     }

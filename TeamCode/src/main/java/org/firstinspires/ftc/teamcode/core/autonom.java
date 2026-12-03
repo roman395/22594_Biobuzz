@@ -14,7 +14,7 @@ public abstract class autonom extends LinearOpMode {
     private Camera camera;
     private Intake intake;
     protected Launcher launcher;
-
+    private GlobalVariables globalVariables = new GlobalVariables();
     @Override
     public void runOpMode() throws InterruptedException {
         train = new Drivetrain(hardwareMap, telemetry, getStartPose(), gamepad1);
@@ -42,13 +42,16 @@ public abstract class autonom extends LinearOpMode {
                 telemetry.update();
                 idle();
             }
+            globalVariables.setLastPose(train.getPose());
         } finally {
             Scheduler.reset();
             train.stop();
             launcher.stop();
             intake.stop();
             camera.stop();
+            globalVariables.setLastPose(train.getPose());
         }
+        globalVariables.setLastPose(train.getPose());
     }
 
     public abstract Pose getStartPose();
