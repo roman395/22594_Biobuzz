@@ -59,8 +59,7 @@ public class Camera extends Module {
         LLResult result = limelight3A.getLatestResult();
         if (!result.isValid())
             return Double.NaN;
-        for (LLResultTypes.FiducialResult fiducial :
-                result.getFiducialResults()) {
+        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
             if (fiducial.getFiducialId() == id)
                 return fiducial.getTargetXDegrees();
         }
@@ -72,8 +71,7 @@ public class Camera extends Module {
         LLResult result = limelight3A.getLatestResult();
         if (!result.isValid())
             return Double.NaN;
-        for (LLResultTypes.FiducialResult fiducial :
-                result.getFiducialResults()) {
+        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
             if (fiducial.getFiducialId() == id)
                 return fiducial.getTargetPoseCameraSpace().getPosition().toUnit(DistanceUnit.METER).z;
         }
@@ -84,8 +82,7 @@ public class Camera extends Module {
         LLResult result = limelight3A.getLatestResult();
         if (!result.isValid())
             return null;
-        for (LLResultTypes.FiducialResult fiducial :
-                result.getFiducialResults()) {
+        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
             if (fiducial.getFiducialId() == id)
                 return fiducial.getRobotPoseFieldSpace();
         }
@@ -104,10 +101,11 @@ public class Camera extends Module {
      * The returned axes/origin are those of the fmap, not Pedro's corner-origin frame.
      */
     public Pose3D getRobotPoseWhenHiveUp(int id) {
-        if (id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID) return null;
+        if (id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID)
+            return null;
         LLResult result = limelight3A.getLatestResult();
-        if (result == null || !result.isValid()
-                || result.getStaleness() > CameraConfig.maxPoseAgeMs) return null;
+        if (result == null || !result.isValid() || result.getStaleness() > CameraConfig.maxPoseAgeMs)
+            return null;
 
         for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
             if (tag.getFiducialId() == id) {
@@ -122,23 +120,23 @@ public class Camera extends Module {
     // Flat-map model: T_real = rotation about the hive's Y-axis pivot * T_flat.
     // Reference geometry: https://github.com/BluePowerRobotics/Team19725_BIOBUZZ/tree/master/fmaps
     // Package access allows synthetic geometry tests without camera hardware.
-    static Pose3D correctScoringHivePose(Pose3D raw, int id, double pivotHeight,
-                                        double upAngleDegrees, double angleToleranceDegrees,
-                                        double heightTolerance) {
-        if (raw == null || id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID
-                || !Double.isFinite(pivotHeight) || pivotHeight <= 0
-                || !Double.isFinite(upAngleDegrees) || upAngleDegrees <= 0 || upAngleDegrees >= MAX_HIVE_UP_ANGLE_DEGREES
-                || !Double.isFinite(angleToleranceDegrees) || angleToleranceDegrees <= 0
-                || angleToleranceDegrees >= upAngleDegrees
-                || !Double.isFinite(heightTolerance) || heightTolerance <= 0) return null;
+    static Pose3D correctScoringHivePose(Pose3D raw, int id, double pivotHeight, double upAngleDegrees,
+            double angleToleranceDegrees, double heightTolerance) {
+        if (raw == null || id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID || !Double.isFinite(pivotHeight)
+                || pivotHeight <= 0 || !Double.isFinite(upAngleDegrees) || upAngleDegrees <= 0
+                || upAngleDegrees >= MAX_HIVE_UP_ANGLE_DEGREES || !Double.isFinite(angleToleranceDegrees)
+                || angleToleranceDegrees <= 0 || angleToleranceDegrees >= upAngleDegrees
+                || !Double.isFinite(heightTolerance) || heightTolerance <= 0)
+            return null;
 
         Position p = raw.getPosition().toUnit(DistanceUnit.METER);
         YawPitchRollAngles angles = raw.getOrientation();
         double yaw = angles.getYaw(AngleUnit.RADIANS);
         double pitch = angles.getPitch(AngleUnit.RADIANS);
         double roll = angles.getRoll(AngleUnit.RADIANS);
-        if (!Double.isFinite(p.x) || !Double.isFinite(p.y) || !Double.isFinite(p.z)
-                || !Double.isFinite(yaw) || !Double.isFinite(pitch) || !Double.isFinite(roll)) return null;
+        if (!Double.isFinite(p.x) || !Double.isFinite(p.y) || !Double.isFinite(p.z) || !Double.isFinite(yaw)
+                || !Double.isFinite(pitch) || !Double.isFinite(roll))
+            return null;
 
         // R_flat = Rz(yaw) Ry(pitch) Rx(roll). For a level robot, its up vector
         // is independent of heading, so it reveals hive tilt even at yaw = +/-90 deg.
@@ -152,29 +150,34 @@ public class Camera extends Module {
 
         // In these maps IDs 34..41 lie on +X; lifting that end is negative Y rotation.
         double expectedAngle = Math.toRadians((id >= FIRST_POSITIVE_X_TAG_ID && id <= LAST_POSITIVE_X_TAG_ID)
-                ? -upAngleDegrees : upAngleDegrees);
+                        ? -upAngleDegrees
+                        : upAngleDegrees);
         double tolerance = Math.toRadians(angleToleranceDegrees);
-        if (Math.abs(hiveAngle - expectedAngle) > tolerance) return null;
+        if (Math.abs(hiveAngle - expectedAngle) > tolerance)
+            return null;
 
         double c = Math.cos(hiveAngle), s = Math.sin(hiveAngle);
         double correctedR22 = -s * r02 + c * r22;
-        if (correctedR22 < Math.cos(tolerance)) return null; // Robot must be upright.
+        if (correctedR22 < Math.cos(tolerance))
+            return null; // Robot must be upright.
         double x = c * p.x + s * (p.z - pivotHeight);
         double z = -s * p.x + c * (p.z - pivotHeight) + pivotHeight;
-        if (Math.abs(z) > heightTolerance) return null;
+        if (Math.abs(z) > heightTolerance)
+            return null;
 
         double correctedYaw = Math.atan2(r10, c * r00 + s * r20);
         double correctedPitch = Math.asin(Math.max(-1.0, Math.min(1.0, s * r00 - c * r20)));
         double correctedRoll = Math.atan2(-s * r01 + c * r21, correctedR22);
         return new Pose3D(new Position(DistanceUnit.METER, x, p.y, z, p.acquisitionTime),
-                new YawPitchRollAngles(AngleUnit.RADIANS, correctedYaw, correctedPitch,
-                        correctedRoll, angles.getAcquisitionTime()));
+                new YawPitchRollAngles(AngleUnit.RADIANS, correctedYaw, correctedPitch, correctedRoll,
+                        angles.getAcquisitionTime()));
     }
 
     /** Select the pipeline containing the matching flat-hive map before reading poses. */
     public boolean setPipeline(int index) {
         if (index < MIN_PIPELINE_INDEX || index > MAX_PIPELINE_INDEX)
-            throw new IllegalArgumentException("Pipeline must be " + MIN_PIPELINE_INDEX + ".." + MAX_PIPELINE_INDEX);
+            throw new IllegalArgumentException(
+                    "Pipeline must be " + MIN_PIPELINE_INDEX + ".." + MAX_PIPELINE_INDEX);
         return limelight3A.pipelineSwitch(index);
     }
 
@@ -200,7 +203,7 @@ public class Camera extends Module {
     }
 
     // Raw calibration control; bypasses the configured degree limits.
-    public void setRawAngle(double value){
+    public void setRawAngle(double value) {
         angleServo.setPosition(new Range<Double>(0.0, 1.0).clamp(value));
     }
 }

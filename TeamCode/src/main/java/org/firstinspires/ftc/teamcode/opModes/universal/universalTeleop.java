@@ -23,11 +23,26 @@ public class universalTeleop extends teleOp {
     // Hold position after shoot() completes to give the ball time to clear the launcher.
     public static double manualReleaseDelayMs = 300;
 
-    @Override protected Alliance getAlliance() { return Alliance.RED; }
-    @Override protected Pose getLowerSideTarget() { return lowerSideTarget; }
-    @Override protected Pose getUpperSideTarget() { return upperSideTarget; }
-    @Override protected double getSwitchingY() { return switchingY; }
-    @Override protected double getManualReleaseDelayMs() { return manualReleaseDelayMs; }
+    @Override
+    protected Alliance getAlliance() {
+        return Alliance.RED;
+    }
+    @Override
+    protected Pose getLowerSideTarget() {
+        return lowerSideTarget;
+    }
+    @Override
+    protected Pose getUpperSideTarget() {
+        return upperSideTarget;
+    }
+    @Override
+    protected double getSwitchingY() {
+        return switchingY;
+    }
+    @Override
+    protected double getManualReleaseDelayMs() {
+        return manualReleaseDelayMs;
+    }
 
     @Override
     protected double getTargetPoseTolerance() {
@@ -38,5 +53,4 @@ public class universalTeleop extends teleOp {
     protected double getTargetHeadingTolerance() {
         return Math.toRadians(headingToleranceDegrees);
     }
-
 }

@@ -27,7 +27,7 @@ public class universalAutoPark extends autonom {
     public static double headingToleranceDegrees = 3.0;
     public static double chargeTolerance = 10.0;
     public static long millisDelay = 12000;
-    private enum State {START, GO_TO_SHOOT, WAIT_FOR_CHARGE, SHOOT, GO_PARK, DONE}
+    private enum State { START, GO_TO_SHOOT, WAIT_FOR_CHARGE, SHOOT, GO_PARK, DONE }
 
     private State state = State.START;
     private ElapsedTime timer = new ElapsedTime();
@@ -51,8 +51,8 @@ public class universalAutoPark extends autonom {
     public void sequence() {
         switch (state) {
             case START:
-                activeCommand = train.follow(goToShoot(), positionTolerance,
-                        Math.toRadians(headingToleranceDegrees));
+                activeCommand =
+                        train.follow(goToShoot(), positionTolerance, Math.toRadians(headingToleranceDegrees));
                 Scheduler.schedule(activeCommand);
                 state = State.GO_TO_SHOOT;
                 break;
@@ -71,8 +71,8 @@ public class universalAutoPark extends autonom {
                 break;
             case SHOOT:
                 if (!Scheduler.isScheduled(activeCommand)) {
-                    activeCommand = train.follow(park(), positionTolerance,
-                            Math.toRadians(headingToleranceDegrees));
+                    activeCommand =
+                            train.follow(park(), positionTolerance, Math.toRadians(headingToleranceDegrees));
                     Scheduler.schedule(activeCommand);
                     state = State.GO_PARK;
                 }

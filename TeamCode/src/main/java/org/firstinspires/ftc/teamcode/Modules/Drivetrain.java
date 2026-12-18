@@ -82,8 +82,9 @@ public class Drivetrain extends Module {
                     follower.holdEnd.set(true);
                     follower.follow(path);
                 })
-                .setDone(() -> follower.atParametricEnd()
-                        && isAtPose(target, positionTolerance, headingTolerance))
+                .setDone(()
+                                 -> follower.atParametricEnd()
+                                && isAtPose(target, positionTolerance, headingTolerance))
                 .setEnd(condition -> {
                     if (condition == EndCondition.NATURALLY) {
                         follower.hold(target);
@@ -98,14 +99,13 @@ public class Drivetrain extends Module {
         Pose current = follower.pose();
         double headingError = target.heading() - current.heading();
         headingError = Math.atan2(Math.sin(headingError), Math.cos(headingError));
-        return Math.hypot(target.x() - current.x(), target.y() - current.y())
-                <= positionTolerance && Math.abs(headingError) <= headingTolerance;
+        return Math.hypot(target.x() - current.x(), target.y() - current.y()) <= positionTolerance
+                && Math.abs(headingError) <= headingTolerance;
     }
 
     public Command manualDriving() {
         return Command.build()
-                .setStart(() -> {
-                })
+                .setStart(() -> {})
                 .setExecute(() -> {
                     driveManual();
                     follower.update();
@@ -121,7 +121,7 @@ public class Drivetrain extends Module {
         follower.manual(powerForward, 0, 0);
         follower.update();
     }
-    public void addTelemetry(){
+    public void addTelemetry() {
         telemetry.addData("Current pose:", follower.pose().toString());
     }
 }

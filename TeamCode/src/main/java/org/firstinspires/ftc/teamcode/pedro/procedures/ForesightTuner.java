@@ -23,7 +23,8 @@ public class ForesightTuner extends Procedure {
     Function<HardwareMap, Localizer> localizerFunction;
     Function<HardwareMap, Drivetrain> drivetrainFunction;
 
-    public ForesightTuner(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
+    public ForesightTuner(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction) {
         super("Foresight Tuner", "A procedure for tuning the Foresight Algorithm.");
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
@@ -31,19 +32,25 @@ public class ForesightTuner extends Procedure {
 
     @Override
     public void run() throws InterruptedException {
-        Inputs distanceInput = inputs("Distance", "The distance to drive in inches for the Max Achievable Forward and Strafe Identifiers");
+        Inputs distanceInput = inputs("Distance",
+                "The distance to drive in inches for the Max Achievable Forward and Strafe Identifiers");
         Inputs.Field<Double> distance = distanceInput.d("Distance").withDefault(48.0);
         awaitInputs(distanceInput);
 
-        double forwardVelocity = runOpMode(new ForwardVelocity(localizerFunction, drivetrainFunction, distance.get()));
-        double strafeVelocity = runOpMode(new StrafeVelocity(localizerFunction, drivetrainFunction, distance.get()));
+        double forwardVelocity =
+                runOpMode(new ForwardVelocity(localizerFunction, drivetrainFunction, distance.get()));
+        double strafeVelocity =
+                runOpMode(new StrafeVelocity(localizerFunction, drivetrainFunction, distance.get()));
 
-        Inputs velocityInput = inputs("Velocity", "The velocity to drive to in inches for the Max Achievable Forward and Strafe Deceleration Identifiers");
+        Inputs velocityInput = inputs("Velocity",
+                "The velocity to drive to in inches for the Max Achievable Forward and Strafe Deceleration Identifiers");
         Inputs.Field<Double> velocity = velocityInput.d("Velocity").withDefault(30.0);
         awaitInputs(velocityInput);
 
-        double forwardDeceleration = runOpMode(new ForwardDeceleration(localizerFunction, drivetrainFunction, velocity.get()));
-        double strafeDeceleration = runOpMode(new StrafeDeceleration(localizerFunction, drivetrainFunction, velocity.get()));
+        double forwardDeceleration =
+                runOpMode(new ForwardDeceleration(localizerFunction, drivetrainFunction, velocity.get()));
+        double strafeDeceleration =
+                runOpMode(new StrafeDeceleration(localizerFunction, drivetrainFunction, velocity.get()));
 
         List<Double> headingBraking = runOpMode(new HeadingBraking(localizerFunction, drivetrainFunction));
         double heading = runOpMode(new HeadingTuner(localizerFunction, drivetrainFunction));
@@ -51,21 +58,26 @@ public class ForesightTuner extends Procedure {
         double headingLinear = headingBraking.get(0);
         double headingQuadratic = headingBraking.get(1);
 
-        Inputs distanceBrakingInput = inputs("Distance", "The distance to drive in inches for the Forward and Strafe Braking Identifiers. Distance must be at least 15 inches for accurate results.");
+        Inputs distanceBrakingInput = inputs("Distance",
+                "The distance to drive in inches for the Forward and Strafe Braking Identifiers. Distance must be at least 15 inches for accurate results.");
         Inputs.Field<Double> distanceBraking = distanceBrakingInput.d("Distance").withDefault(36.0);
         awaitInputs(distanceBrakingInput);
         double safeDistanceBraking = Math.max(distanceBraking.get(), 15.0);
 
-        List<Double> forwardBraking = runOpMode(new ForwardBraking(localizerFunction, drivetrainFunction, headingLinear, headingQuadratic, heading, safeDistanceBraking));
-        List<Double> strafeBraking = runOpMode(new StrafeBraking(localizerFunction, drivetrainFunction, headingLinear, headingQuadratic, heading, safeDistanceBraking));
+        List<Double> forwardBraking = runOpMode(new ForwardBraking(localizerFunction, drivetrainFunction,
+                headingLinear, headingQuadratic, heading, safeDistanceBraking));
+        List<Double> strafeBraking = runOpMode(new StrafeBraking(localizerFunction, drivetrainFunction,
+                headingLinear, headingQuadratic, heading, safeDistanceBraking));
 
         double forwardLinear = forwardBraking.get(0);
         double forwardQuadratic = forwardBraking.get(1);
         double strafeLinear = strafeBraking.get(0);
         double strafeQuadratic = strafeBraking.get(1);
 
-        List<Double> forwardTranslational = runOpMode(new ForwardTranslational(localizerFunction, drivetrainFunction));
-        List<Double> strafeTranslational = runOpMode(new StrafeTranslational(localizerFunction, drivetrainFunction));
+        List<Double> forwardTranslational =
+                runOpMode(new ForwardTranslational(localizerFunction, drivetrainFunction));
+        List<Double> strafeTranslational =
+                runOpMode(new StrafeTranslational(localizerFunction, drivetrainFunction));
 
         double forwardTranslationalPrimary = forwardTranslational.get(0);
         double forwardTranslationalSecondary = forwardTranslational.get(1);
@@ -94,31 +106,38 @@ public class ForesightTuner extends Procedure {
         result("brake kV", brake);
 
         code(Language.JAVA,
-        "public static ForesightConfig foresightConfig = new ForesightConfig(\n" +
-                "            c -> {\n" +
-                "                Controller primaryTranslationalForward = Controller.proportional("+forwardTranslationalPrimary+");\n" +
-                "                Controller secondaryTranslationalForward = Controller.proportional("+forwardTranslationalSecondary+");\n" +
-                "                Controller primaryTranslationalLateral = Controller.proportional("+strafeTranslationalPrimary+");\n" +
-                "                Controller secondaryTranslationalLateral = Controller.proportional("+strafeTranslationalSecondary+");\n" +
-                "\n" +
-                "                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));\n" +
-                "                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));\n" +
-                "\n" +
-                "                c.coast.set(Controller.proportionalFeedforward("+coast+"));\n" +
-                "                c.brake.set(Controller.proportionalFeedforward("+brake+"));\n" +
-                "\n" +
-                "                c.headingFeedback.set(Controller.proportional("+heading+"));\n" +
-                "                c.headingBrakeCoefficients.set(Vector2D.cartesian("+headingLinear+", "+headingQuadratic+"));\n" +
-                "\n" +
-                "                c.linearBrakeCoefficients.set(Matrix.diag("+forwardLinear+", "+strafeLinear+"));\n" +
-                "                c.quadraticBrakeCoefficients.set(Matrix.diag("+forwardQuadratic+", "+strafeQuadratic+"));\n" +
-                "\n" +
-                "                c.maxAchievableForwardVelocity.set("+forwardVelocity+");\n" +
-                "                c.maxAchievableStrafeVelocity.set("+strafeVelocity+");\n" +
-                "                c.naturalForwardDeceleration.set("+forwardDeceleration+");\n" +
-                "                c.naturalStrafeDeceleration.set("+strafeDeceleration+");\n" +
-                "            }\n" +
-                "    );");
+                "public static ForesightConfig foresightConfig = new ForesightConfig(\n"
+                        + "            c -> {\n"
+                        + "                Controller primaryTranslationalForward = Controller.proportional("
+                        + forwardTranslationalPrimary + ");\n"
+                        + "                Controller secondaryTranslationalForward = Controller.proportional("
+                        + forwardTranslationalSecondary + ");\n"
+                        + "                Controller primaryTranslationalLateral = Controller.proportional("
+                        + strafeTranslationalPrimary + ");\n"
+                        + "                Controller secondaryTranslationalLateral = Controller.proportional("
+                        + strafeTranslationalSecondary + ");\n"
+                        + "\n"
+                        + "                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));\n"
+                        + "                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));\n"
+                        + "\n"
+                        + "                c.coast.set(Controller.proportionalFeedforward(" + coast + "));\n"
+                        + "                c.brake.set(Controller.proportionalFeedforward(" + brake + "));\n"
+                        + "\n"
+                        + "                c.headingFeedback.set(Controller.proportional(" + heading + "));\n"
+                        + "                c.headingBrakeCoefficients.set(Vector2D.cartesian(" + headingLinear
+                        + ", " + headingQuadratic + "));\n"
+                        + "\n"
+                        + "                c.linearBrakeCoefficients.set(Matrix.diag(" + forwardLinear + ", "
+                        + strafeLinear + "));\n"
+                        + "                c.quadraticBrakeCoefficients.set(Matrix.diag(" + forwardQuadratic
+                        + ", " + strafeQuadratic + "));\n"
+                        + "\n"
+                        + "                c.maxAchievableForwardVelocity.set(" + forwardVelocity + ");\n"
+                        + "                c.maxAchievableStrafeVelocity.set(" + strafeVelocity + ");\n"
+                        + "                c.naturalForwardDeceleration.set(" + forwardDeceleration + ");\n"
+                        + "                c.naturalStrafeDeceleration.set(" + strafeDeceleration + ");\n"
+                        + "            }\n"
+                        + "    );");
     }
 }
 
@@ -129,8 +148,12 @@ class ForwardVelocity extends TuningOpMode<Double> {
     private final ArrayDeque<Double> velocities = new ArrayDeque<>();
     public static double RECORD_NUMBER = 10;
 
-    public ForwardVelocity(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction, double distance) {
-        super("Max Forward Velocity", "A tuner for finding the maximum achievable forward velocity. This will drive forward for " + distance + " inches and then likely drift past that position.", false);
+    public ForwardVelocity(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double distance) {
+        super("Max Forward Velocity",
+                "A tuner for finding the maximum achievable forward velocity. This will drive forward for "
+                        + distance + " inches and then likely drift past that position.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
         this.distance = distance;
@@ -146,7 +169,7 @@ class ForwardVelocity extends TuningOpMode<Double> {
         localizer.setPose(Pose.zero());
         localizer.update();
 
-        DrivePowers power = new DrivePowers(1,0,0);
+        DrivePowers power = new DrivePowers(1, 0, 0);
 
         for (int i = 0; i < RECORD_NUMBER; i++) {
             velocities.add(0.0);
@@ -173,7 +196,7 @@ class ForwardVelocity extends TuningOpMode<Double> {
         drivetrain.stop();
         double average = 0;
         for (double velocity : velocities) {
-                average += velocity;
+            average += velocity;
         }
         average /= velocities.size();
         return average;
@@ -187,8 +210,12 @@ class StrafeVelocity extends TuningOpMode<Double> {
     private final ArrayDeque<Double> velocities = new ArrayDeque<>();
     public static double RECORD_NUMBER = 10;
 
-    public StrafeVelocity(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction, double distance) {
-        super("Max Strafe Velocity", "A tuner for finding the maximum achievable strafe velocity. This will drive left for " + distance + " inches and then likely drift past that position.", false);
+    public StrafeVelocity(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double distance) {
+        super("Max Strafe Velocity",
+                "A tuner for finding the maximum achievable strafe velocity. This will drive left for "
+                        + distance + " inches and then likely drift past that position.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
         this.distance = distance;
@@ -204,7 +231,7 @@ class StrafeVelocity extends TuningOpMode<Double> {
         localizer.setPose(Pose.zero());
         localizer.update();
 
-        DrivePowers power = new DrivePowers(0,1,0);
+        DrivePowers power = new DrivePowers(0, 1, 0);
 
         for (int i = 0; i < RECORD_NUMBER; i++) {
             velocities.add(0.0);
@@ -249,8 +276,12 @@ class ForwardDeceleration extends TuningOpMode<Double> {
     private long previousTimeNano;
     private boolean stopping;
 
-    public ForwardDeceleration(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction, double velocity) {
-        super("Forward Deceleration", "A tuner for finding the deceleration of the robot when moving forward. This will move forward until it reaches " + velocity + " inches per second.", false);
+    public ForwardDeceleration(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double velocity) {
+        super("Forward Deceleration",
+                "A tuner for finding the deceleration of the robot when moving forward. This will move forward until it reaches "
+                        + velocity + " inches per second.",
+                false);
 
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
@@ -343,8 +374,12 @@ class StrafeDeceleration extends TuningOpMode<Double> {
     private long previousTimeNano;
     private boolean stopping;
 
-    public StrafeDeceleration(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction, double velocity) {
-        super("Strafe Deceleration", "A tuner for finding the deceleration of the robot when moving laterally. This will drive left until it reaches " + velocity + " inches per second.", false);
+    public StrafeDeceleration(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double velocity) {
+        super("Strafe Deceleration",
+                "A tuner for finding the deceleration of the robot when moving laterally. This will drive left until it reaches "
+                        + velocity + " inches per second.",
+                false);
 
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
@@ -451,10 +486,13 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
     private double measuredVelocity;
     private double totalHeading;
     private double previousHeading;
-//    private VoltageSensor voltageSensor;
+    //    private VoltageSensor voltageSensor;
 
-    public HeadingBraking(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
-        super("Heading Braking", "A tuner for finding the Heading Braking Coefficients. The robot will turn back at forth at various speed levels.", false);
+    public HeadingBraking(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction) {
+        super("Heading Braking",
+                "A tuner for finding the Heading Braking Coefficients. The robot will turn back at forth at various speed levels.",
+                false);
 
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
@@ -489,11 +527,11 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
                 power = POWERS[iteration];
             }
 
-//            if (state != State.DONE) {
-//                double voltage = voltageSensor.getVoltage();
-//                double duty = state == State.BRAKE ? -brakingPower * direction: power * direction;
-//                double appliedVoltage = voltage * duty;
-//            }
+            //            if (state != State.DONE) {
+            //                double voltage = voltageSensor.getVoltage();
+            //                double duty = state == State.BRAKE ? -brakingPower * direction: power * direction;
+            //                double appliedVoltage = voltage * duty;
+            //            }
 
             switch (state) {
                 case DRIVE: {
@@ -518,7 +556,7 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
                     double endHeading = totalHeading;
                     double brakingDistance = Math.abs(endHeading - startHeading);
 
-                    velocityToBrakingDistance.add(new double[]{measuredVelocity, brakingDistance});
+                    velocityToBrakingDistance.add(new double[] {measuredVelocity, brakingDistance});
 
                     iteration++;
 
@@ -535,27 +573,19 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
                     }
                     break;
                 }
-                case DONE: {}
+                case DONE: {
+                }
             }
         }
-
 
         return coefficients;
     }
 
-    private enum State {
-        DRIVE,
-        BRAKE,
-        DONE
-    }
+    private enum State { DRIVE, BRAKE, DONE }
 
-    private static double[] biasedGradient(
-            int count,
-            double max,
-            double min,
-            double bias
-    ) {
-        if (count < 2) return new double[]{  max};
+    private static double[] biasedGradient(int count, double max, double min, double bias) {
+        if (count < 2)
+            return new double[] {max};
 
         double[] values = new double[count];
 
@@ -591,8 +621,11 @@ class HeadingTuner extends TuningOpMode<Double> {
     private boolean done = false;
     private double lastTime = 0.0;
 
-    public HeadingTuner(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
-        super("Heading Tuner", "A tuner for finding the Heading Tuning Coefficients using system identification. This will spin the robot in place for a couple seconds.", false);
+    public HeadingTuner(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction) {
+        super("Heading Tuner",
+                "A tuner for finding the Heading Tuning Coefficients using system identification. This will spin the robot in place for a couple seconds.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
     }
@@ -622,7 +655,8 @@ class HeadingTuner extends TuningOpMode<Double> {
         while (!done && !isStopRequested()) {
             double now = timer.seconds();
             double dt = now - lastTime;
-            if (dt <= 0) dt = 1e-6;
+            if (dt <= 0)
+                dt = 1e-6;
             lastTime = now;
 
             localizer.update();
@@ -672,17 +706,17 @@ class HeadingTuner extends TuningOpMode<Double> {
         List<Double> x = new ArrayList<>();
         for (int i = 0; i < N; i++) {
             double vel = velocities.get(i) / POWER;
-            if (vel > 0.8 * K) continue;
-            if (vel < 0.1 * K) continue;
+            if (vel > 0.8 * K)
+                continue;
+            if (vel < 0.1 * K)
+                continue;
             y.add(Math.log(K - vel));
             x.add(times.get(i));
         }
-        double[] linReg = linearFit(
-                x.toArray(new Double[0]),
-                y.toArray(new Double[0])
-        );
-        if (linReg[1] == 0) throw new IllegalArgumentException("Failed calibration.");
-        this.tau = -1.0/linReg[1];
+        double[] linReg = linearFit(x.toArray(new Double[0]), y.toArray(new Double[0]));
+        if (linReg[1] == 0)
+            throw new IllegalArgumentException("Failed calibration.");
+        this.tau = -1.0 / linReg[1];
     }
 }
 
@@ -712,9 +746,14 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
     private Vector2D startPosition;
     private double measuredVelocity;
 
-    public ForwardBraking(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction,
-                          double headingLinear, double headingQuadratic, double headingKP, double distance) {
-        super("Forward Braking", "A tuner for finding the Forward Braking Coefficients by driving forward and backward at various speeds. Please ensure that you have plenty of room at least " + distance + " inches ahead of the robot, but also tile space behind and laterally around the robot.", false);
+    public ForwardBraking(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double headingLinear,
+            double headingQuadratic, double headingKP, double distance) {
+        super("Forward Braking",
+                "A tuner for finding the Forward Braking Coefficients by driving forward and backward at various speeds. Please ensure that you have plenty of room at least "
+                        + distance
+                        + " inches ahead of the robot, but also tile space behind and laterally around the robot.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
         this.headingLinear = headingLinear;
@@ -741,7 +780,7 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
         localizer.update();
         timer.reset();
 
-        drivetrain.drive(new DrivePowers(maxPower,0,0), false);
+        drivetrain.drive(new DrivePowers(maxPower, 0, 0), false);
 
         while (state != State.DONE && !isStopRequested()) {
             localizer.update();
@@ -752,7 +791,8 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
 
             switch (state) {
                 case DRIVE: {
-                    if ((direction > 0 && Math.abs(localizer.pose().x()) >= distance) || (direction < 0 && Math.abs(localizer.pose().x()) <= 12)) {
+                    if ((direction > 0 && Math.abs(localizer.pose().x()) >= distance)
+                            || (direction < 0 && Math.abs(localizer.pose().x()) <= 12)) {
                         startPosition = localizer.pose().toVector2D();
                         measuredVelocity = localizer.velocity().toVector2D().magnitude();
 
@@ -765,7 +805,8 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
                     break;
                 }
                 case BRAKE: {
-                    if (localizer.velocity().toVector2D().magnitude() > 0.25 && timer.seconds() < MAX_BRAKE_TIME) {
+                    if (localizer.velocity().toVector2D().magnitude() > 0.25
+                            && timer.seconds() < MAX_BRAKE_TIME) {
                         brake(drivetrain, localizer);
                         break;
                     }
@@ -775,10 +816,12 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
                 }
                 case WAIT: {
                     drivetrain.stop();
-                    if (timer.seconds() > IDLE_SECONDS) state = State.DRIVE;
+                    if (timer.seconds() > IDLE_SECONDS)
+                        state = State.DRIVE;
                     break;
                 }
-                case DONE: {}
+                case DONE: {
+                }
             }
         }
 
@@ -792,13 +835,12 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
 
     private double getHeadingPower(Localizer localizer) {
         double angularVel = localizer.velocity().omega;
-        double brakeDist = headingLinear * angularVel +
-                headingQuadratic * angularVel * angularVel * Math.signum(angularVel);
+        double brakeDist = headingLinear * angularVel
+                + headingQuadratic * angularVel * angularVel * Math.signum(angularVel);
         double headingError = Angle.normalizeSigned(-localizer.pose().heading());
         double error = headingError - brakeDist;
         return Utils.clamp(headingKP * error, -0.3, 1.0) / 2;
     }
-
 
     private void drive(Drivetrain drivetrain, Localizer localizer) {
         drivetrain.drive(new DrivePowers(power * direction, 0.0, getHeadingPower(localizer)), false);
@@ -822,7 +864,7 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
         Vector2D endPosition = localizer.pose().toVector2D();
         double brakingDistance = endPosition.minus(startPosition).magnitude();
 
-        velocityToBrakingDistance.add(new double[]{measuredVelocity, brakingDistance});
+        velocityToBrakingDistance.add(new double[] {measuredVelocity, brakingDistance});
 
         iteration++;
 
@@ -835,15 +877,11 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
         }
     }
 
-    private enum State {
-        DRIVE,
-        BRAKE,
-        WAIT,
-        DONE
-    }
+    private enum State { DRIVE, BRAKE, WAIT, DONE }
 
     private static double[] biasedGradient(int count, double max, double min, double bias) {
-        if (count < 2) return new double[]{max};
+        if (count < 2)
+            return new double[] {max};
         double[] values = new double[count];
         for (int i = 0; i < count; i++) {
             double t = (double) i / (count - 1);
@@ -863,7 +901,7 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
 
     private double[] POWERS;
     public double MAX_BRAKE_TIME = 7.0;
-    public  int trials = 5;
+    public int trials = 5;
     public double maxPower = 1;
     public double minPower = 0.3;
     public double bias = 1.5;
@@ -880,9 +918,14 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
     private Vector2D startPosition;
     private double measuredVelocity;
 
-    public StrafeBraking(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction,
-                         double headingLinear, double headingQuadratic, double headingKP, double distance) {
-        super("Strafe Braking", "A tuner for finding the Strafe Braking Coefficients by strafing left and right at various speeds. Please ensure that you have plenty of room at least " + distance + " inches to the left and right of the robot and space in front and behind the robot.", false);
+    public StrafeBraking(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction, double headingLinear,
+            double headingQuadratic, double headingKP, double distance) {
+        super("Strafe Braking",
+                "A tuner for finding the Strafe Braking Coefficients by strafing left and right at various speeds. Please ensure that you have plenty of room at least "
+                        + distance
+                        + " inches to the left and right of the robot and space in front and behind the robot.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
         this.headingLinear = headingLinear;
@@ -909,7 +952,7 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
         localizer.update();
         timer.reset();
 
-        drivetrain.drive(new DrivePowers(0,maxPower,0), false);
+        drivetrain.drive(new DrivePowers(0, maxPower, 0), false);
 
         while (state != State.DONE && !isStopRequested()) {
             localizer.update();
@@ -920,8 +963,8 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
 
             switch (state) {
                 case DRIVE: {
-                    if ((direction > 0 && Math.abs(localizer.pose().y()) > distance) ||
-                            (direction < 0 && Math.abs(localizer.pose().y()) <= 6)) {
+                    if ((direction > 0 && Math.abs(localizer.pose().y()) > distance)
+                            || (direction < 0 && Math.abs(localizer.pose().y()) <= 6)) {
                         startPosition = localizer.pose().toVector2D();
                         measuredVelocity = localizer.velocity().toVector2D().magnitude();
 
@@ -934,7 +977,8 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
                     break;
                 }
                 case BRAKE: {
-                    if (localizer.velocity().toVector2D().magnitude() > 0.25 && timer.seconds() < MAX_BRAKE_TIME) {
+                    if (localizer.velocity().toVector2D().magnitude() > 0.25
+                            && timer.seconds() < MAX_BRAKE_TIME) {
                         brake(drivetrain, localizer);
                         break;
                     }
@@ -944,10 +988,12 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
                 }
                 case WAIT: {
                     drivetrain.stop();
-                    if (timer.seconds() > IDLE_SECONDS) state = State.DRIVE;
+                    if (timer.seconds() > IDLE_SECONDS)
+                        state = State.DRIVE;
                     break;
                 }
-                case DONE: {}
+                case DONE: {
+                }
             }
         }
 
@@ -961,8 +1007,8 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
 
     private double getHeadingPower(Localizer localizer) {
         double angularVel = localizer.velocity().omega;
-        double brakeDist = headingLinear * angularVel +
-                headingQuadratic * angularVel * angularVel * Math.signum(angularVel);
+        double brakeDist = headingLinear * angularVel
+                + headingQuadratic * angularVel * angularVel * Math.signum(angularVel);
         double headingError = Angle.normalizeSigned(-localizer.pose().heading());
         double error = headingError - brakeDist;
         return Utils.clamp(headingKP * error, -0.3, 1.0) / 2;
@@ -990,7 +1036,7 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
         Vector2D endPosition = localizer.pose().toVector2D();
         double brakingDistance = endPosition.minus(startPosition).magnitude();
 
-        velocityToBrakingDistance.add(new double[]{measuredVelocity, brakingDistance});
+        velocityToBrakingDistance.add(new double[] {measuredVelocity, brakingDistance});
 
         iteration++;
 
@@ -1003,15 +1049,11 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
         }
     }
 
-    private enum State {
-        DRIVE,
-        BRAKE,
-        WAIT,
-        DONE
-    }
+    private enum State { DRIVE, BRAKE, WAIT, DONE }
 
     private static double[] biasedGradient(int count, double max, double min, double bias) {
-        if (count < 2) return new double[]{max};
+        if (count < 2)
+            return new double[] {max};
         double[] values = new double[count];
         for (int i = 0; i < count; i++) {
             double t = (double) i / (count - 1);
@@ -1044,8 +1086,11 @@ class ForwardTranslational extends TuningOpMode<List<Double>> {
     private boolean done = false;
     private double lastTime = 0.0;
 
-    public ForwardTranslational(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
-        super("Forward Translational", "A tuner for finding the Forward Translational kP coefficients using system identification. This will move around 12-24 inches in front of the robot and then stop.", false);
+    public ForwardTranslational(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction) {
+        super("Forward Translational",
+                "A tuner for finding the Forward Translational kP coefficients using system identification. This will move around 12-24 inches in front of the robot and then stop.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
     }
@@ -1075,7 +1120,8 @@ class ForwardTranslational extends TuningOpMode<List<Double>> {
         while (!done && !isStopRequested()) {
             double now = timer.seconds();
             double dt = now - lastTime;
-            if (dt <= 0) dt = 1e-6;
+            if (dt <= 0)
+                dt = 1e-6;
             lastTime = now;
 
             localizer.update();
@@ -1130,17 +1176,17 @@ class ForwardTranslational extends TuningOpMode<List<Double>> {
         List<Double> x = new ArrayList<>();
         for (int i = 0; i < N; i++) {
             double vel = velocities.get(i) / POWER;
-            if (vel > 0.8 * K) continue;
-            if (vel < 0.1 * K) continue;
+            if (vel > 0.8 * K)
+                continue;
+            if (vel < 0.1 * K)
+                continue;
             y.add(Math.log(K - vel));
             x.add(times.get(i));
         }
-        double[] linReg = linearFit(
-                x.toArray(new Double[0]),
-                y.toArray(new Double[0])
-        );
-        if (linReg[1] == 0) throw new IllegalArgumentException("Failed calibration.");
-        this.tau = -1.0/linReg[1];
+        double[] linReg = linearFit(x.toArray(new Double[0]), y.toArray(new Double[0]));
+        if (linReg[1] == 0)
+            throw new IllegalArgumentException("Failed calibration.");
+        this.tau = -1.0 / linReg[1];
     }
 }
 
@@ -1164,8 +1210,11 @@ class StrafeTranslational extends TuningOpMode<List<Double>> {
     private boolean done = false;
     private double lastTime = 0.0;
 
-    public StrafeTranslational(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
-        super("Strafe Translational", "A tuner for finding the Strafe Translational kP coefficients using system identification. This will move around 12-24 inches to the left and right of the robot and then stop.", false);
+    public StrafeTranslational(Function<HardwareMap, Localizer> localizerFunction,
+            Function<HardwareMap, Drivetrain> drivetrainFunction) {
+        super("Strafe Translational",
+                "A tuner for finding the Strafe Translational kP coefficients using system identification. This will move around 12-24 inches to the left and right of the robot and then stop.",
+                false);
         this.localizerFunction = localizerFunction;
         this.drivetrainFunction = drivetrainFunction;
     }
@@ -1195,7 +1244,8 @@ class StrafeTranslational extends TuningOpMode<List<Double>> {
         while (!done && !isStopRequested()) {
             double now = timer.seconds();
             double dt = now - lastTime;
-            if (dt <= 0) dt = 1e-6;
+            if (dt <= 0)
+                dt = 1e-6;
             lastTime = now;
 
             localizer.update();
@@ -1249,17 +1299,16 @@ class StrafeTranslational extends TuningOpMode<List<Double>> {
         List<Double> x = new ArrayList<>();
         for (int i = 0; i < N; i++) {
             double vel = velocities.get(i) / POWER;
-            if (vel > 0.8 * K) continue;
-            if (vel < 0.1 * K) continue;
+            if (vel > 0.8 * K)
+                continue;
+            if (vel < 0.1 * K)
+                continue;
             y.add(Math.log(K - vel));
             x.add(times.get(i));
         }
-        double[] linReg = linearFit(
-                x.toArray(new Double[0]),
-                y.toArray(new Double[0])
-        );
-        if (linReg[1] == 0) throw new IllegalArgumentException("Failed calibration.");
-        this.tau = -1.0/linReg[1];
+        double[] linReg = linearFit(x.toArray(new Double[0]), y.toArray(new Double[0]));
+        if (linReg[1] == 0)
+            throw new IllegalArgumentException("Failed calibration.");
+        this.tau = -1.0 / linReg[1];
     }
 }
-

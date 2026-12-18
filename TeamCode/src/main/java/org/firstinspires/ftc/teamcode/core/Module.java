@@ -7,7 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public abstract class Module {
     protected HardwareMap hardwareMap;
     protected Telemetry telemetry;
-    public Module(HardwareMap hardwareMap, Telemetry telemetry){
+    public Module(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
     }

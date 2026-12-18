@@ -52,9 +52,7 @@ public class PID {
         double deltaTime = (time - lastTime);
         errorSum += error * deltaTime;
         double i = iRange.clamp(coefficients.i * errorSum);
-        double d = deltaTime > 0 && lastTime != 0
-                ? coefficients.d * (error - lastError) / deltaTime
-                : 0;
+        double d = deltaTime > 0 && lastTime != 0 ? coefficients.d * (error - lastError) / deltaTime : 0;
         double f = target * coefficients.f;
         lastError = error;
         lastTime = time;
@@ -69,7 +67,7 @@ public class PID {
     public double getI() {
         return iRange.clamp(coefficients.i * errorSum);
     }
-    public double getError(){
+    public double getError() {
         return lastError;
     }
 }

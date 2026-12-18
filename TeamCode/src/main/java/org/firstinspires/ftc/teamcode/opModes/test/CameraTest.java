@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Modules.Camera;
+
 @TeleOp(name = "Camera servo test", group = "test")
 @Configurable
 public class CameraTest extends LinearOpMode {
@@ -14,7 +15,7 @@ public class CameraTest extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         cam = new Camera(hardwareMap, telemetry);
         waitForStart();
-        while (opModeIsActive()){
+        while (opModeIsActive()) {
             cam.setCameraAngle(angleDegrees);
         }
     }

@@ -18,11 +18,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static Follower create(HardwareMap h) {
-        return new Follower(
-                new PinpointLocalizer(h, localizerConfig),
-                new Mecanum(h, drivetrainConfig),
-                new Foresight(foresightConfig)
-        );
+        return new Follower(new PinpointLocalizer(h, localizerConfig), new Mecanum(h, drivetrainConfig),
+                new Foresight(foresightConfig));
     }
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("FLM");
@@ -46,29 +43,29 @@ public class Constants {
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
-    public static ForesightConfig foresightConfig = new ForesightConfig(
-            c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.2623959653212893);
-                Controller secondaryTranslationalForward = Controller.proportional(0.09694829783689314);
-                Controller primaryTranslationalLateral = Controller.proportional(0.36873604353121137);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.1362381152762377);
+    public static ForesightConfig foresightConfig = new ForesightConfig(c -> {
+        Controller primaryTranslationalForward = Controller.proportional(0.2623959653212893);
+        Controller secondaryTranslationalForward = Controller.proportional(0.09694829783689314);
+        Controller primaryTranslationalLateral = Controller.proportional(0.36873604353121137);
+        Controller secondaryTranslationalLateral = Controller.proportional(0.1362381152762377);
 
-                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
-                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+        c.forwardTranslational.set(
+                Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+        c.strafeTranslational.set(
+                Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.016276135358066893));
-                c.brake.set(Controller.proportionalFeedforward(0.013834715054356858));
+        c.coast.set(Controller.proportionalFeedforward(0.016276135358066893));
+        c.brake.set(Controller.proportionalFeedforward(0.013834715054356858));
 
-                c.headingFeedback.set(Controller.proportional(4.565044075754544));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04313591187568037, 0.007577944087896054));
+        c.headingFeedback.set(Controller.proportional(4.565044075754544));
+        c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04313591187568037, 0.007577944087896054));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.07113251227661849, 0.05691159411391008));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0014500000401475644, 0.0013226688693890741));
+        c.linearBrakeCoefficients.set(Matrix.diag(0.07113251227661849, 0.05691159411391008));
+        c.quadraticBrakeCoefficients.set(Matrix.diag(0.0014500000401475644, 0.0013226688693890741));
 
-                c.maxAchievableForwardVelocity.set(64.19562666451789);
-                c.maxAchievableStrafeVelocity.set(52.58086508897494);
-                c.naturalForwardDeceleration.set(39.15688643128628);
-                c.naturalStrafeDeceleration.set(68.9797700854734);
-            }
-    );
+        c.maxAchievableForwardVelocity.set(64.19562666451789);
+        c.maxAchievableStrafeVelocity.set(52.58086508897494);
+        c.naturalForwardDeceleration.set(39.15688643128628);
+        c.naturalStrafeDeceleration.set(68.9797700854734);
+    });
 }

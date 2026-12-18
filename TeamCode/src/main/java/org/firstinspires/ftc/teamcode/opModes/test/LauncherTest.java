@@ -25,7 +25,7 @@ public class LauncherTest extends LinearOpMode {
         Scheduler.schedule(launcher.holding());
         Command shootCommand = launcher.shoot();
         while (opModeIsActive()) {
-            if(PanelsGamepad.INSTANCE.getFirstManager().getCircle() && !Scheduler.isRunning(shootCommand))
+            if (PanelsGamepad.INSTANCE.getFirstManager().getCircle() && !Scheduler.isRunning(shootCommand))
                 Scheduler.schedule(shootCommand);
             launcher.addTelemetry();
             telemetry.update();

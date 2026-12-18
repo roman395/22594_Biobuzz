@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.Modules.Camera;
+
 @Configurable
 @TeleOp(name = "limeLight positioning Test", group = "tests")
 public class CalibratedPositionTest extends LinearOpMode {
@@ -34,9 +35,9 @@ public class CalibratedPositionTest extends LinearOpMode {
             while (opModeIsActive()) {
                 Pose3D pose = camera.getRobotPoseWhenHiveUp(tagId);
                 telemetry.addData("Tag", tagId);
-                telemetry.addData("My position (meters)", pose == null
-                        ? "No accepted pose: cell not up, no fresh tag, or check calibration"
-                        : pose.toString());
+                telemetry.addData("My position (meters)",
+                        pose == null ? "No accepted pose: cell not up, no fresh tag, or check calibration"
+                                     : pose.toString());
                 telemetry.update();
                 idle();
             }

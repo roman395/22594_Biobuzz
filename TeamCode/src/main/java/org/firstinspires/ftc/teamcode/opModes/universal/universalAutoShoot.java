@@ -31,10 +31,16 @@ public class universalAutoShoot extends autonom {
 
     private enum State {
         START,
-        GO_TO_SHOOT_PRELOAD, WAIT_FOR_CHARGE_PRELOAD, SHOOT_PRELOAD,
-        GO_TO_GARDEN, COLLECT_GARDEN,
-        RETURN_TO_SHOOT, WAIT_FOR_CHARGE_GARDEN, SHOOT_GARDEN,
-        GO_PARK, DONE
+        GO_TO_SHOOT_PRELOAD,
+        WAIT_FOR_CHARGE_PRELOAD,
+        SHOOT_PRELOAD,
+        GO_TO_GARDEN,
+        COLLECT_GARDEN,
+        RETURN_TO_SHOOT,
+        WAIT_FOR_CHARGE_GARDEN,
+        SHOOT_GARDEN,
+        GO_PARK,
+        DONE
     }
 
     private State state = State.START;
@@ -65,8 +71,7 @@ public class universalAutoShoot extends autonom {
     public void sequence() {
         switch (state) {
             case START:
-                follow(goToShoot(train.getPose()), State.GO_TO_SHOOT_PRELOAD,
-                        millisBeforeShoot);
+                follow(goToShoot(train.getPose()), State.GO_TO_SHOOT_PRELOAD, millisBeforeShoot);
                 break;
             case GO_TO_SHOOT_PRELOAD:
                 if (commandFinished()) {
@@ -93,8 +98,7 @@ public class universalAutoShoot extends autonom {
                 break;
             case COLLECT_GARDEN:
                 if (commandFinished()) {
-                    follow(goToShoot(train.getPose()), State.RETURN_TO_SHOOT,
-                            millisBeforeShoot);
+                    follow(goToShoot(train.getPose()), State.RETURN_TO_SHOOT, millisBeforeShoot);
                 }
                 break;
             case RETURN_TO_SHOOT:
@@ -130,8 +134,7 @@ public class universalAutoShoot extends autonom {
 
     private void follow(Path path, State nextState, double settleMillis) {
         targetPose = path.endPose();
-        Command drive = train.follow(path, positionTolerance,
-                Math.toRadians(headingToleranceDegrees));
+        Command drive = train.follow(path, positionTolerance, Math.toRadians(headingToleranceDegrees));
         // Drivetrain holds the endpoint while this delay and the launcher run.
         if (settleMillis > 0) {
             drive = drive.then(Commands.waitMs(settleMillis));
@@ -162,8 +165,8 @@ public class universalAutoShoot extends autonom {
             telemetry.addData("Auto X error (in)", targetPose.x() - current.x());
             telemetry.addData("Auto Y error (in)", targetPose.y() - current.y());
             double headingError = targetPose.heading() - current.heading();
-            telemetry.addData("Auto heading error (deg)", Math.toDegrees(
-                    Math.atan2(Math.sin(headingError), Math.cos(headingError))));
+            telemetry.addData("Auto heading error (deg)",
+                    Math.toDegrees(Math.atan2(Math.sin(headingError), Math.cos(headingError))));
         }
     }
 }

@@ -21,7 +21,7 @@ public class GlobalVariables {
         lastPoseAuto = newPose;
         autoWas = true;
     }
-    public void reset(){
+    public void reset() {
         autoWas = false;
         lastPoseAuto = null;
     }

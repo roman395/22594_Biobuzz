@@ -24,29 +24,22 @@ import static com.pedropathing.api.Paths.line;
 
 public class Tests extends Procedure {
     enum Test {
-        @DisplayName("Hold Test")
-        HOLD,
-        @DisplayName("Line Test")
-        LINE,
-        @DisplayName("Curve Test")
-        CURVED,
-        @DisplayName("Interpolation Test")
-        INTERPOLATION_CURVED,
-        @DisplayName("Localization Test")
-        LOCALIZATION,
-        @DisplayName("Odometry Test")
-        ODOMETRY,
-        @DisplayName("Driving Test")
-        DRIVING,
-        @DisplayName("Pose Test")
-        POSE
+        @DisplayName("Hold Test") HOLD,
+        @DisplayName("Line Test") LINE,
+        @DisplayName("Curve Test") CURVED,
+        @DisplayName("Interpolation Test") INTERPOLATION_CURVED,
+        @DisplayName("Localization Test") LOCALIZATION,
+        @DisplayName("Odometry Test") ODOMETRY,
+        @DisplayName("Driving Test") DRIVING,
+        @DisplayName("Pose Test") POSE
     }
     Function<HardwareMap, Drivetrain> drivetrainFunction;
     Function<HardwareMap, Localizer> localizerFunction;
     Supplier<Algorithm> algorithmSupplier;
     Function<HardwareMap, Follower> followerFunction;
 
-    public Tests(Function<HardwareMap, Drivetrain> drivetrainFunction, Function<HardwareMap, Localizer> localizerFunction, Supplier<Algorithm> algorithmSupplier) {
+    public Tests(Function<HardwareMap, Drivetrain> drivetrainFunction,
+            Function<HardwareMap, Localizer> localizerFunction, Supplier<Algorithm> algorithmSupplier) {
         super("Tests", "A procedure for testing the Follower.");
         this.drivetrainFunction = drivetrainFunction;
         this.localizerFunction = localizerFunction;
@@ -68,7 +61,9 @@ public class Tests extends Procedure {
             drivetrain = false;
 
         if (algorithm && localizer && drivetrain)
-            followerFunction = (hardwareMap) -> new Follower(localizerFunction.apply(hardwareMap), drivetrainFunction.apply(hardwareMap), algorithmSupplier.get());
+            followerFunction = (hardwareMap)
+                    -> new Follower(localizerFunction.apply(hardwareMap),
+                            drivetrainFunction.apply(hardwareMap), algorithmSupplier.get());
 
         Inputs inputs = inputs("Select", "Select");
         Inputs.Field<Test> selectedTest = inputs.e("Test", Test.class).withDefault(Test.LINE);
@@ -171,8 +166,8 @@ class TestsLine extends TuningOpMode<Boolean> {
         double distance = 48;
         boolean forward = true;
 
-        Path path1 = line(Pose.zero(), new Pose(distance,0, 0)).constant(0);
-        Path path2 = line(new Pose(distance,0, 0), Pose.zero()).constant(0);
+        Path path1 = line(Pose.zero(), new Pose(distance, 0, 0)).constant(0);
+        Path path2 = line(new Pose(distance, 0, 0), Pose.zero()).constant(0);
 
         Thread.sleep(1000);
         waitForStart();
@@ -213,8 +208,8 @@ class TestsCurve extends TuningOpMode<Boolean> {
         double distance = 48;
         boolean forward = true;
 
-        Path path1 = curve(Pose.zero(), new Pose(distance + 0,0), new Pose(distance,distance)).tangent();
-        Path path2 = curve(new Pose(distance,distance), new Pose(distance,0), Pose.zero()).tangent();
+        Path path1 = curve(Pose.zero(), new Pose(distance + 0, 0), new Pose(distance, distance)).tangent();
+        Path path2 = curve(new Pose(distance, distance), new Pose(distance, 0), Pose.zero()).tangent();
 
         Thread.sleep(1000);
         waitForStart();
@@ -242,7 +237,8 @@ class TestsInterpolation extends TuningOpMode<Boolean> {
     double distance;
 
     public TestsInterpolation(Function<HardwareMap, Follower> followerFunction, double distance) {
-        super("Interpolation Curve Test", "Tests the Follower's ability to follow a curve with several interpolations.", true);
+        super("Interpolation Curve Test",
+                "Tests the Follower's ability to follow a curve with several interpolations.", true);
         this.followerFunction = followerFunction;
         this.distance = distance;
     }
@@ -255,8 +251,12 @@ class TestsInterpolation extends TuningOpMode<Boolean> {
         double distance = 48;
         boolean forward = true;
 
-        Path path1 = curve(Pose.zero(), new Pose(distance + 0,0), new Pose(distance,distance)).heading((curve, t) -> Math.PI);
-        Path path2 = curve(new Pose(distance,distance), new Pose(distance,0), Pose.zero()).heading(Interpolator.piecewise().until(0.5, Interpolator.tangent).until(1.0, Interpolator.constant(0)));
+        Path path1 = curve(Pose.zero(), new Pose(distance + 0, 0), new Pose(distance, distance))
+                             .heading((curve, t) -> Math.PI);
+        Path path2 = curve(new Pose(distance, distance), new Pose(distance, 0), Pose.zero())
+                             .heading(Interpolator.piecewise()
+                                             .until(0.5, Interpolator.tangent)
+                                             .until(1.0, Interpolator.constant(0)));
 
         Thread.sleep(1000);
         waitForStart();
@@ -283,7 +283,8 @@ class TestsLocalization extends TuningOpMode<Boolean> {
     Function<HardwareMap, Drivetrain> drivetrainFunction;
     Function<HardwareMap, Localizer> localizerFunction;
 
-    public TestsLocalization(Function<HardwareMap, Drivetrain> drivetrainFunction, Function<HardwareMap, Localizer> localizerFunction) {
+    public TestsLocalization(Function<HardwareMap, Drivetrain> drivetrainFunction,
+            Function<HardwareMap, Localizer> localizerFunction) {
         super("Localization Test", "Verifies localization and manual control.", true);
         this.drivetrainFunction = drivetrainFunction;
         this.localizerFunction = localizerFunction;
@@ -301,7 +302,9 @@ class TestsLocalization extends TuningOpMode<Boolean> {
         localizer.setPose(Pose.zero());
 
         while (opModeIsActive()) {
-            drivetrain.drive(new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x), true);
+            drivetrain.drive(
+                    new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x),
+                    true);
             localizer.update();
             telemetry.addData("Pose", localizer.pose());
             telemetry.update();
@@ -314,12 +317,7 @@ class TestsOdometry extends TuningOpMode<Boolean> {
     Function<HardwareMap, Drivetrain> drivetrainFunction;
     Function<HardwareMap, Localizer> localizerFunction;
 
-    public enum Test {
-        FORWARD,
-        LEFT,
-        TURN,
-        IDLE
-    }
+    public enum Test { FORWARD, LEFT, TURN, IDLE }
 
     private Test test = Test.FORWARD;
     public static double POWER = 0.5;
@@ -333,7 +331,8 @@ class TestsOdometry extends TuningOpMode<Boolean> {
     private boolean passedY = false;
     private boolean passedHeading = false;
 
-    public TestsOdometry(Function<HardwareMap, Drivetrain> drivetrainFunction, Function<HardwareMap, Localizer> localizerFunction) {
+    public TestsOdometry(Function<HardwareMap, Drivetrain> drivetrainFunction,
+            Function<HardwareMap, Localizer> localizerFunction) {
         super("Localization Test", "Verifies localization and manual control.", true);
         this.drivetrainFunction = drivetrainFunction;
         this.localizerFunction = localizerFunction;
@@ -355,7 +354,8 @@ class TestsOdometry extends TuningOpMode<Boolean> {
         while (opModeIsActive()) {
             localizer.update();
 
-            if (localizer.pose().x() != Pose.zero().x() || localizer.pose().y() != Pose.zero().y() || localizer.pose().heading() != Pose.zero().heading()) {
+            if (localizer.pose().x() != Pose.zero().x() || localizer.pose().y() != Pose.zero().y()
+                    || localizer.pose().heading() != Pose.zero().heading()) {
                 double currentHeading = localizer.pose().heading();
                 totalHeading += Angle.normalizeSigned(currentHeading - prevHeading);
                 prevHeading = currentHeading;
@@ -452,7 +452,9 @@ class TestsDriving extends TuningOpMode<Boolean> {
         Drivetrain drivetrain = drivetrainFunction.apply(hardwareMap);
         waitForStart();
         while (opModeIsActive()) {
-            drivetrain.drive(new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x), true);
+            drivetrain.drive(
+                    new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x),
+                    true);
         }
         return true;
     }
@@ -481,5 +483,3 @@ class TestsPose extends TuningOpMode<Boolean> {
         return true;
     }
 }
-
-

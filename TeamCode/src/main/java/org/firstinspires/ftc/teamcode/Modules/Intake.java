@@ -38,14 +38,9 @@ public class Intake extends Module {
 
     public Command intake() {
         return Command.build()
-                .setStart(() -> {
-                })
-                .setExecute(() -> {
-                    motorEx.setPower(IntakeConfig.intakePower);
-                })
-                .setEnd(endCondition -> {
-                    motorEx.setPower(0);
-                })
+                .setStart(() -> {})
+                .setExecute(() -> { motorEx.setPower(IntakeConfig.intakePower); })
+                .setEnd(endCondition -> { motorEx.setPower(0); })
                 .setDone(() -> false)
                 .requiring(motorEx)
                 .setInterruptedBehavior(InterruptedBehavior.END)
@@ -55,14 +50,9 @@ public class Intake extends Module {
 
     public Command reverse() {
         return Command.build()
-                .setStart(() -> {
-                })
-                .setExecute(() -> {
-                    motorEx.setPower(-IntakeConfig.intakePower);
-                })
-                .setEnd(endCondition -> {
-                    motorEx.setPower(0);
-                })
+                .setStart(() -> {})
+                .setExecute(() -> { motorEx.setPower(-IntakeConfig.intakePower); })
+                .setEnd(endCondition -> { motorEx.setPower(0); })
                 .setDone(() -> false)
                 .requiring(motorEx)
                 .setInterruptedBehavior(InterruptedBehavior.END)

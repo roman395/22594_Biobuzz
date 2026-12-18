@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.core;
 
-
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.commands.Commands;
@@ -30,7 +29,8 @@ public abstract class teleOp extends LinearOpMode {
         train.start();
         intake.start();
         waitForStart();
-        if (isStopRequested()) return;
+        if (isStopRequested())
+            return;
 
         Scheduler.schedule(launcher.holding());
         Command shootCommand = launcher.shoot();
@@ -43,7 +43,8 @@ public abstract class teleOp extends LinearOpMode {
             if (gamepad1.leftBumperWasPressed() && autoShooting) {
                 Scheduler.cancel(autoShootCommand);
             }
-            if (gamepad1.y && !autoShooting && !Scheduler.isScheduled(shootCommand) && Math.abs(launcher.getError()) < LAUNCHER_READY_TOLERANCE_DEGREES)
+            if (gamepad1.y && !autoShooting && !Scheduler.isScheduled(shootCommand)
+                    && Math.abs(launcher.getError()) < LAUNCHER_READY_TOLERANCE_DEGREES)
                 Scheduler.schedule(shootCommand);
             if (gamepad1.b && Math.abs(launcher.getError()) < LAUNCHER_READY_TOLERANCE_DEGREES) {
                 Scheduler.cancel(reverseCommand);
@@ -58,9 +59,12 @@ public abstract class teleOp extends LinearOpMode {
                 Scheduler.cancel(reverseCommand);
             }
             if (gamepad1.rightBumperWasPressed() && !autoShooting && !Scheduler.isScheduled(shootCommand)) {
-                Pose targetPose = train.getPose().y() > getSwitchingY() ? getUpperSideTarget() : getLowerSideTarget();
-                autoShootCommand = train.goTo(targetPose, getTargetPoseTolerance(), getTargetHeadingTolerance())
-                        .then(Commands.waitMs(getManualReleaseDelayMs()), shootCommand, Commands.waitMs(getManualReleaseDelayMs()));
+                Pose targetPose =
+                        train.getPose().y() > getSwitchingY() ? getUpperSideTarget() : getLowerSideTarget();
+                autoShootCommand =
+                        train.goTo(targetPose, getTargetPoseTolerance(), getTargetHeadingTolerance())
+                                .then(Commands.waitMs(getManualReleaseDelayMs()), shootCommand,
+                                        Commands.waitMs(getManualReleaseDelayMs()));
                 Scheduler.schedule(autoShootCommand);
             }
             Scheduler.execute();

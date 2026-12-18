@@ -31,7 +31,8 @@ public abstract class autonom extends LinearOpMode {
         intake.start();
         globalVariables.reset();
         waitForStart();
-        if (isStopRequested()) return;
+        if (isStopRequested())
+            return;
         Scheduler.schedule(launcher.holding());
         while (opModeIsActive()) {
             train.update();
@@ -49,7 +50,6 @@ public abstract class autonom extends LinearOpMode {
     }
 
     public abstract Pose getStartPose();
-
 
     public abstract void sequence();
 }

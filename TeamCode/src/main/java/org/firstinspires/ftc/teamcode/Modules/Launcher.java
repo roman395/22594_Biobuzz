@@ -60,9 +60,7 @@ public class Launcher extends Module {
     }
     public Command holding() {
         return Command.build()
-                .setStart(() -> {
-                    pid.setTarget(LauncherConfig.chargeAngle);
-                })
+                .setStart(() -> { pid.setTarget(LauncherConfig.chargeAngle); })
                 .setExecute(() -> {
                     pid.setTarget(LauncherConfig.chargeAngle);
                     pid.setIRange(LauncherConfig.iRange);
@@ -81,7 +79,9 @@ public class Launcher extends Module {
                 .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
                 .setPriority(HOLD_PRIORITY);
     }
-    public double getError(){return pid.getError();}
+    public double getError() {
+        return pid.getError();
+    }
     public Command shoot() {
         return Command.build()
                 .setStart(() -> {
@@ -97,7 +97,9 @@ public class Launcher extends Module {
                     slave.setPower(0);
                     pid.reset();
                 })
-                .setDone(() -> getAngle(sensor) > LauncherConfig.chargeAngle + LauncherConfig.chargeAngleOffset)
+                .setDone(()
+                                 -> getAngle(sensor)
+                                > LauncherConfig.chargeAngle + LauncherConfig.chargeAngleOffset)
                 .requiring(master, slave)
                 .setPriority(SHOOT_PRIORITY);
     }
@@ -111,16 +113,16 @@ public class Launcher extends Module {
     }
     private double getAngle(AnalogInput pot) {
         double voltage = pot.getVoltage();
-        double normalizedVoltage = NOMINAL_POTENTIOMETER_VOLTAGE * Math.max(0.0,
-                Math.min(1.0, voltage / MEASURED_POTENTIOMETER_MAX_VOLTAGE));
+        double normalizedVoltage = NOMINAL_POTENTIOMETER_VOLTAGE
+                * Math.max(0.0, Math.min(1.0, voltage / MEASURED_POTENTIOMETER_MAX_VOLTAGE));
 
         double coefficient = ANGLE_CURVE_LINEAR_SCALE * normalizedVoltage + ANGLE_CURVE_LINEAR_OFFSET;
         double constant = ANGLE_CURVE_CONSTANT_OFFSET - ANGLE_CURVE_CONSTANT_SCALE * normalizedVoltage;
 
-        return 2.0 * constant / (coefficient
-                + Math.sqrt(coefficient * coefficient
-                - 4.0 * normalizedVoltage * constant));
-    }}
+        return 2.0 * constant
+                / (coefficient + Math.sqrt(coefficient * coefficient - 4.0 * normalizedVoltage * constant));
+    }
+}
 
 @Configurable
 class LauncherConfig {
@@ -133,5 +135,4 @@ class LauncherConfig {
     public static double chargeAngleOffset = 10;
     public static double chargeAmps = 1100;
     public static double shootPower = 1;
-
 }
