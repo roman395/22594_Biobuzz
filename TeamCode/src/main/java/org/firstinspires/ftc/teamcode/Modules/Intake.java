@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.core.Module;
 
 public class Intake extends Module {
+    private static final int INTAKE_COMMAND_PRIORITY = 0;
     private final DcMotorEx motorEx;
 
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -49,7 +50,7 @@ public class Intake extends Module {
                 .requiring(motorEx)
                 .setInterruptedBehavior(InterruptedBehavior.END)
                 .setConflictBehavior(ConflictBehavior.CANCEL)
-                .setPriority(0);
+                .setPriority(INTAKE_COMMAND_PRIORITY);
     }
 
     public Command reverse() {
@@ -66,7 +67,7 @@ public class Intake extends Module {
                 .requiring(motorEx)
                 .setInterruptedBehavior(InterruptedBehavior.END)
                 .setConflictBehavior(ConflictBehavior.CANCEL)
-                .setPriority(0);
+                .setPriority(INTAKE_COMMAND_PRIORITY);
     }
 }
 

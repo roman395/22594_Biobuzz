@@ -14,6 +14,8 @@ import org.firstinspires.ftc.teamcode.Modules.Intake;
 import org.firstinspires.ftc.teamcode.Modules.Launcher;
 
 public abstract class teleOp extends LinearOpMode {
+    private static final double LAUNCHER_READY_TOLERANCE_DEGREES = 15;
+    private static final double DEFAULT_MANUAL_RELEASE_DELAY_MS = 150;
     private Drivetrain train;
     private Intake intake;
     private Launcher launcher;
@@ -41,9 +43,12 @@ public abstract class teleOp extends LinearOpMode {
         Scheduler.schedule(train.manualDriving());
         while (opModeIsActive()) {
             boolean autoShooting = autoShootCommand != null && Scheduler.isScheduled(autoShootCommand);
-            if (gamepad1.y && !autoShooting && !Scheduler.isScheduled(shootCommand) && Math.abs(launcher.getError()) < 15)
+            if (gamepad1.leftBumperWasPressed() && autoShooting) {
+                Scheduler.cancel(autoShootCommand);
+            }
+            if (gamepad1.y && !autoShooting && !Scheduler.isScheduled(shootCommand) && Math.abs(launcher.getError()) < LAUNCHER_READY_TOLERANCE_DEGREES)
                 Scheduler.schedule(shootCommand);
-            if (gamepad1.b && Math.abs(launcher.getError()) < 15) {
+            if (gamepad1.b && Math.abs(launcher.getError()) < LAUNCHER_READY_TOLERANCE_DEGREES) {
                 Scheduler.cancel(reverseCommand);
                 if (!Scheduler.isScheduled(intakeCommand))
                     Scheduler.schedule(intakeCommand);
@@ -54,13 +59,9 @@ public abstract class teleOp extends LinearOpMode {
             } else {
                 Scheduler.cancel(intakeCommand);
                 Scheduler.cancel(reverseCommand);
-                /*if (!Scheduler.isScheduled(reverseCommand))
-                    Scheduler.schedule(reverseCommand);*/
             }
             if (gamepad1.rightBumperWasPressed() && !autoShooting && !Scheduler.isScheduled(shootCommand)) {
                 Pose targetPose = train.getPose().y() > getSwitchingY() ? getUpperSideTarget() : getLowerSideTarget();
-                // The sequence owns the follower through the shot and the clearance delay.
-                // Keep updating the follower below so it holds the target during the wait.
                 autoShootCommand = train.goTo(targetPose, getTargetPoseTolerance(), getTargetHeadingTolerance())
                         .then(Commands.waitMs(getManualReleaseDelayMs()), shootCommand, Commands.waitMs(getManualReleaseDelayMs()));
                 Scheduler.schedule(autoShootCommand);
@@ -90,6 +91,6 @@ public abstract class teleOp extends LinearOpMode {
     protected abstract double getTargetHeadingTolerance();
 
     protected double getManualReleaseDelayMs() {
-        return 150;
+        return DEFAULT_MANUAL_RELEASE_DELAY_MS;
     }
 }

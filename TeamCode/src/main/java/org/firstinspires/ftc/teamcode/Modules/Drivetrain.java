@@ -15,9 +15,11 @@ import org.firstinspires.ftc.teamcode.core.Module;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drivetrain extends Module {
+    private static final double TURN_POWER = 0.75;
+    private static final int AUTO_DRIVE_PRIORITY = 1;
+    private static final int MANUAL_DRIVE_PRIORITY = 0;
     private final Follower follower;
     private final Gamepad gamepad;
-    private final double turnPower = 0.75;
     private boolean leftBumperWasDown;
     public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry, Pose startPose, Gamepad gamepad) {
         super(hardwareMap, telemetry);
@@ -59,7 +61,7 @@ public class Drivetrain extends Module {
     // Mode setter; updateTeleOp() or the owning command updates the follower afterward.
     public void driveManual() {
         follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x,
-                -turnPower * (gamepad.right_trigger - gamepad.left_trigger));
+                -TURN_POWER * (gamepad.right_trigger - gamepad.left_trigger));
     }
 
     // Drive directly to the target and keep holding it after the command completes.
@@ -68,7 +70,7 @@ public class Drivetrain extends Module {
         return Command.build()
                 .setStart(() -> follower.hold(target))
                 .setDone(() -> isAtPose(target, positionTolerance, headingTolerance))
-                .setPriority(1)
+                .setPriority(AUTO_DRIVE_PRIORITY)
                 .requiring(follower);
     }
 
@@ -112,7 +114,7 @@ public class Drivetrain extends Module {
                 .requiring(follower)
                 .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
                 .setConflictBehavior(ConflictBehavior.QUEUE)
-                .setPriority(0);
+                .setPriority(MANUAL_DRIVE_PRIORITY);
     }
 
     public void setPowerForward(double powerForward) {

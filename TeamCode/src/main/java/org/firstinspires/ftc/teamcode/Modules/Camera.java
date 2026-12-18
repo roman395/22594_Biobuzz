@@ -21,6 +21,16 @@ import org.firstinspires.ftc.teamcode.core.Module;
 
 public class Camera extends Module {
     private static final double SERVO_TRAVEL_DEGREES = 270.0;
+    private static final int FIRST_HIVE_TAG_ID = 30;
+    private static final int LAST_HIVE_TAG_ID = 45;
+    private static final int FIRST_POSITIVE_X_TAG_ID = 34;
+    private static final int LAST_POSITIVE_X_TAG_ID = 41;
+    private static final double MAX_HIVE_UP_ANGLE_DEGREES = 90;
+    private static final int MIN_PIPELINE_INDEX = 0;
+    private static final int MAX_PIPELINE_INDEX = 9;
+    private static final int RED_PIPELINE_INDEX = 0;
+    private static final int BLUE_PIPELINE_INDEX = 1;
+    private static final int DEFAULT_PIPELINE_INDEX = 2;
     private Limelight3A limelight3A;
     private Servo angleServo;
     private double currentAngle;
@@ -94,7 +104,7 @@ public class Camera extends Module {
      * The returned axes/origin are those of the fmap, not Pedro's corner-origin frame.
      */
     public Pose3D getRobotPoseWhenHiveUp(int id) {
-        if (id < 30 || id > 45) return null;
+        if (id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID) return null;
         LLResult result = limelight3A.getLatestResult();
         if (result == null || !result.isValid()
                 || result.getStaleness() > CameraConfig.maxPoseAgeMs) return null;
@@ -115,9 +125,9 @@ public class Camera extends Module {
     static Pose3D correctScoringHivePose(Pose3D raw, int id, double pivotHeight,
                                         double upAngleDegrees, double angleToleranceDegrees,
                                         double heightTolerance) {
-        if (raw == null || id < 30 || id > 45
+        if (raw == null || id < FIRST_HIVE_TAG_ID || id > LAST_HIVE_TAG_ID
                 || !Double.isFinite(pivotHeight) || pivotHeight <= 0
-                || !Double.isFinite(upAngleDegrees) || upAngleDegrees <= 0 || upAngleDegrees >= 90
+                || !Double.isFinite(upAngleDegrees) || upAngleDegrees <= 0 || upAngleDegrees >= MAX_HIVE_UP_ANGLE_DEGREES
                 || !Double.isFinite(angleToleranceDegrees) || angleToleranceDegrees <= 0
                 || angleToleranceDegrees >= upAngleDegrees
                 || !Double.isFinite(heightTolerance) || heightTolerance <= 0) return null;
@@ -141,7 +151,7 @@ public class Camera extends Module {
         double hiveAngle = -Math.atan2(r02, r22);
 
         // In these maps IDs 34..41 lie on +X; lifting that end is negative Y rotation.
-        double expectedAngle = Math.toRadians((id >= 34 && id <= 41)
+        double expectedAngle = Math.toRadians((id >= FIRST_POSITIVE_X_TAG_ID && id <= LAST_POSITIVE_X_TAG_ID)
                 ? -upAngleDegrees : upAngleDegrees);
         double tolerance = Math.toRadians(angleToleranceDegrees);
         if (Math.abs(hiveAngle - expectedAngle) > tolerance) return null;
@@ -163,17 +173,18 @@ public class Camera extends Module {
 
     /** Select the pipeline containing the matching flat-hive map before reading poses. */
     public boolean setPipeline(int index) {
-        if (index < 0 || index > 9) throw new IllegalArgumentException("Pipeline must be 0..9");
+        if (index < MIN_PIPELINE_INDEX || index > MAX_PIPELINE_INDEX)
+            throw new IllegalArgumentException("Pipeline must be " + MIN_PIPELINE_INDEX + ".." + MAX_PIPELINE_INDEX);
         return limelight3A.pipelineSwitch(index);
     }
 
     private void changeAllianceFilter(Alliance alliance) {
         if (alliance == Alliance.RED)
-            limelight3A.pipelineSwitch(0);
+            limelight3A.pipelineSwitch(RED_PIPELINE_INDEX);
         else if (alliance == Alliance.BLUE)
-            limelight3A.pipelineSwitch(1);
+            limelight3A.pipelineSwitch(BLUE_PIPELINE_INDEX);
         else
-            limelight3A.pipelineSwitch(2);
+            limelight3A.pipelineSwitch(DEFAULT_PIPELINE_INDEX);
         limelight3A.reloadPipeline();
     }
 

@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.Modules.Camera;
 @Configurable
 @TeleOp(name = "limeLight positioning Test", group = "tests")
 public class CalibratedPositionTest extends LinearOpMode {
+    private static final double CALIBRATION_ANGLE_DEGREES = 50;
     public static int tagId = 40;
     // Upload BIOBUZZ_HiveFlat_Blue.fmap here. Change before INIT if using another slot.
     public static int pipelineIndex = 1;
@@ -27,9 +28,10 @@ public class CalibratedPositionTest extends LinearOpMode {
         camera.start();
         try {
             // Fixed servo angle; configure the measured mounting pose at this angle in Limelight.
-            camera.setCameraAngle(50);
+            camera.setCameraAngle(CALIBRATION_ANGLE_DEGREES);
             telemetry.addLine("Use the flat-hive map, Full 3D ON, Snap to Ground OFF.");
-            telemetry.addLine("Calibrate Limelight mounting pose at servo command 50 degrees.");
+            telemetry.addLine("Calibrate Limelight mounting pose at servo command "
+                    + CALIBRATION_ANGLE_DEGREES + " degrees.");
             telemetry.update();
             waitForStart();
             while (opModeIsActive()) {

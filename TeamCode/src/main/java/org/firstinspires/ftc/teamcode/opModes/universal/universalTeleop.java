@@ -18,6 +18,8 @@ public class universalTeleop extends teleOp {
     public static Pose lowerSideTarget = poses.of(58, 12, -90);
     public static Pose upperSideTarget = poses.of(45, 108, 90);
     public static double switchingY = 72;
+    public static double positionTolerance = 1;
+    public static double headingToleranceDegrees = 2;
     // Hold position after shoot() completes to give the ball time to clear the launcher.
     public static double manualReleaseDelayMs = 300;
 
@@ -29,12 +31,12 @@ public class universalTeleop extends teleOp {
 
     @Override
     protected double getTargetPoseTolerance() {
-        return 1;
+        return positionTolerance;
     }
 
     @Override
     protected double getTargetHeadingTolerance() {
-        return Math.toRadians(3);
+        return Math.toRadians(headingToleranceDegrees);
     }
 
 }

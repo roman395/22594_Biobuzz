@@ -20,6 +20,15 @@ import org.firstinspires.ftc.teamcode.core.Module;
 import org.firstinspires.ftc.teamcode.core.PID;
 
 public class Launcher extends Module {
+    private static final int HOLD_PRIORITY = 0;
+    private static final int SHOOT_PRIORITY = 1;
+    private static final double NOMINAL_POTENTIOMETER_VOLTAGE = 3.3;
+    private static final double MEASURED_POTENTIOMETER_MAX_VOLTAGE = 3.338;
+    // Coefficients of the calibrated inverse voltage-to-angle curve.
+    private static final double ANGLE_CURVE_LINEAR_SCALE = 270.0;
+    private static final double ANGLE_CURVE_LINEAR_OFFSET = 445.5;
+    private static final double ANGLE_CURVE_CONSTANT_OFFSET = 120285.0;
+    private static final double ANGLE_CURVE_CONSTANT_SCALE = 36450.0;
     private final DcMotorEx master, slave;
     private final AnalogInput sensor;
     private final PID pid = new PID(LauncherConfig.chargingCoefficients).setIRange(LauncherConfig.iRange);
@@ -70,7 +79,7 @@ public class Launcher extends Module {
                 .setDone(() -> false)
                 .requiring(master, slave)
                 .setInterruptedBehavior(InterruptedBehavior.SUSPEND)
-                .setPriority(0);
+                .setPriority(HOLD_PRIORITY);
     }
     public double getError(){return pid.getError();}
     public Command shoot() {
@@ -90,7 +99,7 @@ public class Launcher extends Module {
                 })
                 .setDone(() -> getAngle(sensor) > LauncherConfig.chargeAngle + LauncherConfig.chargeAngleOffset)
                 .requiring(master, slave)
-                .setPriority(1);
+                .setPriority(SHOOT_PRIORITY);
     }
 
     public void addTelemetry() {
@@ -102,11 +111,11 @@ public class Launcher extends Module {
     }
     private double getAngle(AnalogInput pot) {
         double voltage = pot.getVoltage();
-        double normalizedVoltage = 3.3 * Math.max(0.0,
-                Math.min(1.0, voltage / 3.338));
+        double normalizedVoltage = NOMINAL_POTENTIOMETER_VOLTAGE * Math.max(0.0,
+                Math.min(1.0, voltage / MEASURED_POTENTIOMETER_MAX_VOLTAGE));
 
-        double coefficient = 270.0 * normalizedVoltage + 445.5;
-        double constant = 120285.0 - 36450.0 * normalizedVoltage;
+        double coefficient = ANGLE_CURVE_LINEAR_SCALE * normalizedVoltage + ANGLE_CURVE_LINEAR_OFFSET;
+        double constant = ANGLE_CURVE_CONSTANT_OFFSET - ANGLE_CURVE_CONSTANT_SCALE * normalizedVoltage;
 
         return 2.0 * constant / (coefficient
                 + Math.sqrt(coefficient * coefficient
