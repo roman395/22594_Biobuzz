@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.core;
 
 
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Modules.Drivetrain;
 import org.firstinspires.ftc.teamcode.Modules.Intake;
 import org.firstinspires.ftc.teamcode.Modules.Launcher;
@@ -20,11 +18,10 @@ public abstract class teleOp extends LinearOpMode {
     private Intake intake;
     private Launcher launcher;
     private GlobalVariables globalVariables = new GlobalVariables();
-    public Telemetry telemetry;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        telemetry = PanelsTelemetry.INSTANCE.getFtcTelemetry();
+        telemetry = new MultipleTelemetry(telemetry);
         train = new Drivetrain(hardwareMap, telemetry, globalVariables.getLastPose(), gamepad1);
         intake = new Intake(hardwareMap, telemetry);
         launcher = new Launcher(hardwareMap, telemetry);

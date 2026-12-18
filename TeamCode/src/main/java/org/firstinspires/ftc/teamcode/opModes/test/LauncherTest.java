@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.opModes.test;
 
 import com.bylazar.gamepad.PanelsGamepad;
-import com.bylazar.telemetry.PanelsTelemetry;
+import org.firstinspires.ftc.teamcode.core.MultipleTelemetry;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -16,9 +16,10 @@ public class LauncherTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        telemetry = new MultipleTelemetry(telemetry);
         Scheduler.reset();
 
-        launcher = new Launcher(hardwareMap, PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        launcher = new Launcher(hardwareMap, telemetry);
         waitForStart();
         launcher.start();
         Scheduler.schedule(launcher.holding());
@@ -27,7 +28,7 @@ public class LauncherTest extends LinearOpMode {
             if(PanelsGamepad.INSTANCE.getFirstManager().getCircle() && !Scheduler.isRunning(shootCommand))
                 Scheduler.schedule(shootCommand);
             launcher.addTelemetry();
-            PanelsTelemetry.INSTANCE.getFtcTelemetry().update();
+            telemetry.update();
             Scheduler.execute();
         }
         Scheduler.reset();

@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.core;
 
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -19,7 +18,7 @@ public abstract class autonom extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        telemetry = PanelsTelemetry.INSTANCE.getFtcTelemetry();
+        telemetry = new MultipleTelemetry(telemetry);
         train = new Drivetrain(hardwareMap, telemetry, getStartPose(), gamepad1);
         camera = new Camera(hardwareMap, telemetry);
         intake = new Intake(hardwareMap, telemetry);
@@ -50,6 +49,7 @@ public abstract class autonom extends LinearOpMode {
     }
 
     public abstract Pose getStartPose();
+
 
     public abstract void sequence();
 }
