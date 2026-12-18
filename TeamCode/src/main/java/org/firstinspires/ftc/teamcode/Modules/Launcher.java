@@ -117,10 +117,10 @@ public class Launcher extends Module {
 class LauncherConfig {
     public static String leftMotorName = "leftLaunch", rightMotorName = "rightLaunch", potentiometer = "pot";
     public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.02, 0, 0, 0);
-    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.07, 0, 0, 0);
+    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.06, 0, 0, 0); //-0.06 0.05
     @GenericValue(tParam = Double.class)
     public static Range<Double> iRange = new Range<>(-0.3, 0.3);
-    public static double chargeAngle = 20;
+    public static double chargeAngle = 150; //65
     public static double chargeAngleOffset = 10;
     public static double chargeAmps = 1100;
     public static double shootPower = 1;

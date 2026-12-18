@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.core;
 
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -12,53 +13,43 @@ import org.firstinspires.ftc.teamcode.Modules.Launcher;
 public abstract class autonom extends LinearOpMode {
     protected Drivetrain train;
     private Camera camera;
-    private Intake intake;
+    protected Intake intake;
     protected Launcher launcher;
     private GlobalVariables globalVariables = new GlobalVariables();
+
     @Override
     public void runOpMode() throws InterruptedException {
+        telemetry = PanelsTelemetry.INSTANCE.getFtcTelemetry();
         train = new Drivetrain(hardwareMap, telemetry, getStartPose(), gamepad1);
         camera = new Camera(hardwareMap, telemetry);
         intake = new Intake(hardwareMap, telemetry);
         launcher = new Launcher(hardwareMap, telemetry);
-
         Scheduler.reset();
-        try {
-            launcher.start();
-            launcher.stop();
-            train.start();
-            camera.start();
-            intake.start();
-            waitForStart();
-            if (isStopRequested()) return;
-
-            if (shouldChargeLauncher()) {
-                Scheduler.schedule(launcher.holding());
-            }
-            while (opModeIsActive()) {
-                train.update();
-                Scheduler.execute();
-                sequence();
-                telemetry.update();
-                idle();
-            }
-            globalVariables.setLastPose(train.getPose());
-        } finally {
-            Scheduler.reset();
-            train.stop();
-            launcher.stop();
-            intake.stop();
-            camera.stop();
+        launcher.start();
+        launcher.stop();
+        train.start();
+        camera.start();
+        intake.start();
+        globalVariables.reset();
+        waitForStart();
+        if (isStopRequested()) return;
+        Scheduler.schedule(launcher.holding());
+        while (opModeIsActive()) {
+            train.update();
+            train.addTelemetry();
+            Scheduler.execute();
+            sequence();
+            telemetry.update();
             globalVariables.setLastPose(train.getPose());
         }
-        globalVariables.setLastPose(train.getPose());
+        Scheduler.reset();
+        train.stop();
+        launcher.stop();
+        intake.stop();
+        camera.stop();
     }
 
     public abstract Pose getStartPose();
-
-    protected boolean shouldChargeLauncher() {
-        return true;
-    }
 
     public abstract void sequence();
 }
