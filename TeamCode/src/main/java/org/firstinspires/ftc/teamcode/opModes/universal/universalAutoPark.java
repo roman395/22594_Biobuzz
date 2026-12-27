@@ -21,7 +21,7 @@ public class universalAutoPark extends autonom {
     // The factory takes degrees; the resulting Pose stores its heading in radians.
     // Blue route rotated 180 degrees: (x, y, heading) -> (144-x, 144-y, heading+180).
     public static Pose start = poseFactory.of(61.7, 135.1, 90);
-    public static Pose goToShoot = poseFactory.of(58, 125, 90);
+    public static Pose goToShoot = poseFactory.of(58, 126, 90);
     public static Pose park = poseFactory.of(10, 110, 0);
     public static double positionTolerance = 1.0;
     public static double headingToleranceDegrees = 3.0;

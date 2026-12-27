@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.core.Module;
 import org.firstinspires.ftc.teamcode.core.PID;
 
 public class Launcher extends Module {
+    private VoltageSensor voltageSensor;
     private static final int HOLD_PRIORITY = 0;
     private static final int SHOOT_PRIORITY = 1;
     private static final double NOMINAL_POTENTIOMETER_VOLTAGE = 3.3;
@@ -31,7 +33,7 @@ public class Launcher extends Module {
     private static final double ANGLE_CURVE_CONSTANT_SCALE = 36450.0;
     private final DcMotorEx master, slave;
     private final AnalogInput sensor;
-    private final PID pid = new PID(LauncherConfig.chargingCoefficients).setIRange(LauncherConfig.iRange);
+    private final PID pid = new PID(LauncherConfig.chargingCoefficients).setIRange(LauncherConfig.iRange).setOutputRange(new Range<>(-16.0, 16.0));
     private ElapsedTime sensorTimer = new ElapsedTime();
     private double filteredDistance = Double.NaN;
 
@@ -46,6 +48,7 @@ public class Launcher extends Module {
         slave.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         master.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         sensor = hardwareMap.get(AnalogInput.class, LauncherConfig.potentiometer);
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
     }
 
     @Override
@@ -70,7 +73,12 @@ public class Launcher extends Module {
                         pid.setCoefficients(LauncherConfig.chargingCoefficients);
                         pid.reset();
                     }
-                    double power = pid.calculate(getAngle(sensor));
+                    double battery = voltageSensor.getVoltage();
+                    double voltage = pid.calculate(getAngle(sensor));
+
+                    double power = battery > 0 && Double.isFinite(battery)
+                        ? Math.max(-1.0, Math.min(1.0, voltage / battery))
+                            : 0.0;
                     master.setPower(power);
                     slave.setPower(power);
                 })
@@ -127,11 +135,11 @@ public class Launcher extends Module {
 @Configurable
 class LauncherConfig {
     public static String leftMotorName = "leftLaunch", rightMotorName = "rightLaunch", potentiometer = "pot";
-    public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.02, 0, 0, 0);
-    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.06, 0, 0, 0); //-0.06 0.05
+    public static PIDFCoefficients chargingCoefficients = new PIDFCoefficients(-0.2, 0, 0, 0);
+    public static PIDFCoefficients holdingCoefficients = new PIDFCoefficients(-0.75, 0, 0, 0); //-0.06 0.05
     @GenericValue(tParam = Double.class)
     public static Range<Double> iRange = new Range<>(-0.3, 0.3);
-    public static double chargeAngle = 150; //65
+    public static double chargeAngle = 60; //65
     public static double chargeAngleOffset = 10;
     public static double chargeAmps = 1100;
     public static double shootPower = 1;
