@@ -25,4 +25,5 @@ public class GlobalVariables {
         autoWas = false;
         lastPoseAuto = null;
     }
+    public boolean getAutoWas(){return autoWas;}
 }

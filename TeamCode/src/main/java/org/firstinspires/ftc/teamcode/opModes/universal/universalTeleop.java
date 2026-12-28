@@ -15,8 +15,8 @@ public class universalTeleop extends teleOp {
     // Set start to the robot's actual pose before INIT (including when starting after autonomous).
     // Blue defaults rotated 180 degrees: (144-x, 144-y, heading+180).
     // Rotating swaps upper/lower sides; tune these shooting positions on your robot.
-    public static Pose lowerSideTarget = poses.of(58, 17, -90);
-    public static Pose upperSideTarget = poses.of(58, 126, 90);
+    public static Pose lowerSideTarget = poses.of(58, 15, -90);
+    public static Pose upperSideTarget = poses.of(59, 128, 90);
     public static double switchingY = 72;
     public static double positionTolerance = 1;
     public static double headingToleranceDegrees = 2;

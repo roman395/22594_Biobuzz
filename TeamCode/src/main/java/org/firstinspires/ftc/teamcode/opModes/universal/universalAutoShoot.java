@@ -19,9 +19,9 @@ public class universalAutoShoot extends autonom {
 
     // Field coordinates are in inches; the factory accepts headings in degrees.
     public static Pose start = poseFactory.of(56.34, 9.05, -90);
-    public static Pose goToShoot = poseFactory.of(58, 14, -90);
+    public static Pose goToShoot = poseFactory.of(58, 15, -90);
     public static Pose goTakeGarden = poseFactory.of(10, 9.05, 180);
-    public static Pose park = poseFactory.of(2, 91.9, 0);
+    public static Pose park = poseFactory.of(10, 91.9, 0);
     public static Pose parkControl = poseFactory.of(15.17, 55.59, 0);
     public static double positionTolerance = 1.0;
     public static double headingToleranceDegrees = 2.0;
@@ -85,9 +85,9 @@ public class universalAutoShoot extends autonom {
                 break;
             case SHOOT_PRELOAD:
                 if (commandFinished()) {
-                    intakeCommand = intake.intake();
-                    Scheduler.schedule(intakeCommand);
-                    follow(goToGarden(), State.GO_TO_GARDEN, 0);
+                    //intakeCommand = intake.intake();
+                    //Scheduler.schedule(intakeCommand);
+                    follow(park(), State.GO_PARK, 0); //GO_TO_GARDEN
                 }
                 break;
             case GO_TO_GARDEN:

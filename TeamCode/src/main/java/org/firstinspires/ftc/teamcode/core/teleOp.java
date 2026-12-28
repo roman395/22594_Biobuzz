@@ -21,7 +21,8 @@ public abstract class teleOp extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry = new MultipleTelemetry(telemetry);
-        train = new Drivetrain(hardwareMap, telemetry, globalVariables.getLastPose(), gamepad1);
+        Pose start = globalVariables.getLastPose();
+        train = new Drivetrain(hardwareMap, telemetry, start, gamepad1);
         intake = new Intake(hardwareMap, telemetry);
         launcher = new Launcher(hardwareMap, telemetry);
         Scheduler.reset();
@@ -31,7 +32,8 @@ public abstract class teleOp extends LinearOpMode {
         waitForStart();
         if (isStopRequested())
             return;
-
+        train.setPose(start);
+        train.update();
         Scheduler.schedule(launcher.holding());
         Command shootCommand = launcher.shoot();
         Command intakeCommand = intake.intake();
